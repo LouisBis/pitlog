@@ -20,7 +20,7 @@ import type { CatalogInterval } from '../lib/catalog.js'
 import { seedDefaultTickets } from '../lib/defaultEquipmentTemplates.js'
 import logger from '../lib/logger.js'
 import { parseId } from '../lib/parseId.js'
-import { regenerateIfDue } from '../lib/ticketRegeneration.js'
+import { regenerateIfDue, hasNoValueUnit } from '../lib/ticketRegeneration.js'
 
 const router = Router()
 
@@ -138,12 +138,14 @@ router.get('/', (_req, res) => {
     .select({
       id: userEquipment.id,
       currentValue: userEquipment.currentValue,
+      unit: userEquipment.unit,
       acquiredAt: userEquipment.acquiredAt,
       accentColor: userEquipment.accentColor,
       equipmentId: equipment.id,
       brand: equipment.brand,
       model: equipment.model,
       year: equipment.year,
+      equipmentType: equipment.equipmentType,
       isCustom: equipment.isCustom,
       catalogSlug: equipment.catalogSlug,
     })
@@ -381,7 +383,7 @@ router.patch('/:id/value', validateBody(updateValueSchema), (req, res) => {
     return
   }
 
-  if (userEquip.unit === 'none') {
+  if (hasNoValueUnit(id)) {
     logger.warn({ userEquipmentId: id }, 'Value update rejected: equipment has no unit of measurement')
     res.status(422).json({ error: 'Cannot update currentValue on equipment with no unit of measurement' })
     return

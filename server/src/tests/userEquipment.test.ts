@@ -41,6 +41,46 @@ describe('GET /api/v1/user-equipment', () => {
     expect(res.body[0].catalogSlug).toBe('suzuki-gsf600-bandit-1995-1999')
     expect(res.body[0].isCustom).toBe(false)
   })
+
+  it('returns the complete shape, including unit and equipmentType, for every equipment type', async () => {
+    db.insert(userEquipment)
+      .values({ equipmentId: catalogueEquipId, currentValue: 8500, acquiredAt: new Date('2022-01-01') })
+      .run()
+
+    const tractorRes = await request(app)
+      .post('/api/v1/user-equipment')
+      .send({ brand: 'John Deere', model: '5055E', equipmentType: 'tractor', currentValue: 120 })
+    expect(tractorRes.status).toBe(201)
+
+    const res = await request(app).get('/api/v1/user-equipment')
+    expect(res.status).toBe(200)
+    expect(res.body).toHaveLength(2)
+
+    const moto = res.body.find((e: { equipmentType: string }) => e.equipmentType === 'motorcycle')
+    const tractor = res.body.find((e: { equipmentType: string }) => e.equipmentType === 'tractor')
+
+    expect(moto.unit).toBe('km')
+    expect(moto.equipmentType).toBe('motorcycle')
+    expect(tractor.unit).toBe('hours')
+    expect(tractor.equipmentType).toBe('tractor')
+
+    const expectedKeys = [
+      'id',
+      'currentValue',
+      'unit',
+      'acquiredAt',
+      'accentColor',
+      'equipmentId',
+      'brand',
+      'model',
+      'year',
+      'equipmentType',
+      'isCustom',
+      'catalogSlug',
+    ].sort()
+    expect(Object.keys(moto).sort()).toEqual(expectedKeys)
+    expect(Object.keys(tractor).sort()).toEqual(expectedKeys)
+  })
 })
 
 describe('POST /api/v1/user-equipment', () => {
