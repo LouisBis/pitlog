@@ -482,6 +482,25 @@ describe('PATCH /api/v1/tickets/:id/interval', () => {
     const res = await request(app).patch('/api/v1/tickets/999/interval').send({ customValue: 5000 })
     expect(res.status).toBe(404)
   })
+
+  it('returns 422 when setting a value-based interval on unit-"none" equipment', async () => {
+    const res1 = await request(app)
+      .post('/api/v1/user-equipment')
+      .send({ brand: 'Generic', model: 'Tool box', equipmentType: 'other', unit: 'none' })
+    const userEquipmentId = res1.body.id
+
+    const [ticket] = db
+      .insert(tickets)
+      .values({ userEquipmentId, operation: 'Check', status: 'todo' })
+      .returning()
+      .all()
+
+    const res = await request(app)
+      .patch(`/api/v1/tickets/${ticket.id}/interval`)
+      .send({ customValue: 10 })
+
+    expect(res.status).toBe(422)
+  })
 })
 
 describe('GET /api/v1/tickets/:id/parts', () => {

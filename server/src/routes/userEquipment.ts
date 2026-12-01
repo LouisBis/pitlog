@@ -1,12 +1,23 @@
 import { Router } from 'express'
-import { and, eq } from 'drizzle-orm'
+import { and, eq, isNull } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '../db/index.js'
-import { userEquipment, equipment, usageHistory, tickets, ticketParts, customIntervals } from '../db/schema/index.js'
+import {
+  userEquipment,
+  equipment,
+  usageHistory,
+  tickets,
+  ticketParts,
+  customIntervals,
+  EQUIPMENT_TYPES,
+  UNITS,
+  type Unit,
+} from '../db/schema/index.js'
 import { validateBody } from '../middleware/validate.js'
 import { computeVelocity } from '../lib/velocity.js'
 import { loadCatalogEntry, loadAllCatalogEntries } from '../lib/catalog.js'
 import type { CatalogInterval } from '../lib/catalog.js'
+import { seedDefaultTickets } from '../lib/defaultEquipmentTemplates.js'
 import logger from '../lib/logger.js'
 import { parseId } from '../lib/parseId.js'
 import { regenerateIfDue } from '../lib/ticketRegeneration.js'
@@ -37,12 +48,34 @@ function seedCatalogTickets(
   logger.info({ userEquipmentId, count: intervals.length, catalogSlug }, 'Tickets seeded from catalogue')
 }
 
-const createSchema = z.object({
-  brand: z.string().min(1),
-  model: z.string().min(1),
-  year: z.number().int().min(1900).max(2100),
-  currentValue: z.number().int().min(0),
-})
+const UNIT_BY_FIXED_TYPE: Record<'motorcycle' | 'tractor' | 'bike', Unit> = {
+  motorcycle: 'km',
+  tractor: 'hours',
+  bike: 'km',
+}
+
+const createSchema = z
+  .object({
+    brand: z.string().min(1),
+    model: z.string().min(1),
+    year: z.number().int().min(1900).max(2100).optional(),
+    equipmentType: z.enum(EQUIPMENT_TYPES),
+    unit: z.enum(UNITS).optional(),
+    currentValue: z.number().int().min(0).optional(),
+  })
+  .refine((e) => e.equipmentType !== 'other' || e.unit !== undefined, {
+    message: 'unit is required when equipmentType is "other"',
+  })
+  .refine((e) => e.equipmentType === 'other' || e.unit === undefined, {
+    message: 'unit is only accepted when equipmentType is "other" — it is implied for every other type',
+  })
+  .refine(
+    (e) =>
+      (e.unit ?? UNIT_BY_FIXED_TYPE[e.equipmentType as 'motorcycle' | 'tractor' | 'bike']) === 'none'
+        ? e.currentValue === undefined
+        : true,
+    { message: 'currentValue must be omitted when unit is "none"' },
+  )
 
 const updateValueSchema = z.object({
   value: z.number().int().positive(),
@@ -122,13 +155,43 @@ router.get('/', (_req, res) => {
 })
 
 router.post('/', validateBody(createSchema), (req, res) => {
-  const { brand, model, year, currentValue } = res.locals.body as z.infer<typeof createSchema>
+  const { brand, model, year, equipmentType, unit, currentValue } = res.locals.body as z.infer<typeof createSchema>
+  const resolvedUnit: Unit = unit ?? UNIT_BY_FIXED_TYPE[equipmentType as 'motorcycle' | 'tractor' | 'bike']
+  const resolvedCurrentValue = currentValue ?? 0
 
+  if (equipmentType !== 'motorcycle') {
+    const [newEquip] = db
+      .insert(equipment)
+      .values({ brand, model, year: year ?? null, equipmentType, isCustom: true, catalogSlug: null })
+      .returning()
+      .all()
+
+    logger.info({ equipmentId: newEquip.id, brand, model, equipmentType }, 'Equipment created')
+
+    const [userEquip] = db
+      .insert(userEquipment)
+      .values({ equipmentId: newEquip.id, currentValue: resolvedCurrentValue, unit: resolvedUnit, acquiredAt: new Date() })
+      .returning()
+      .all()
+
+    if (resolvedUnit !== 'none') {
+      db.insert(usageHistory).values({ userEquipmentId: userEquip.id, value: resolvedCurrentValue, recordedAt: new Date() }).run()
+    }
+
+    if (equipmentType === 'tractor' || equipmentType === 'bike') {
+      seedDefaultTickets(userEquip.id, equipmentType, resolvedCurrentValue)
+    }
+
+    res.status(201).json({ ...userEquip, brand, model, year: year ?? null, equipmentType, isCustom: true, catalogSlug: null })
+    return
+  }
+
+  // --- equipmentType === 'motorcycle': existing catalog-matching path, unchanged ---
   const catalogEntry = loadAllCatalogEntries().find(
     (e) =>
       e.brand.toLowerCase() === brand.toLowerCase() &&
       e.model.toLowerCase() === model.toLowerCase() &&
-      e.year_start <= year && (e.year_end == null || year <= e.year_end),
+      e.year_start <= (year ?? 0) && (e.year_end == null || (year ?? 0) <= e.year_end),
   )
   const isCustom = !catalogEntry
   const catalogSlug = catalogEntry?.slug ?? null
@@ -136,12 +199,19 @@ router.post('/', validateBody(createSchema), (req, res) => {
   const existing = db
     .select()
     .from(equipment)
-    .where(and(eq(equipment.brand, brand), eq(equipment.model, model), eq(equipment.year, year)))
+    .where(
+      and(
+        eq(equipment.brand, brand),
+        eq(equipment.model, model),
+        year != null ? eq(equipment.year, year) : isNull(equipment.year),
+        eq(equipment.equipmentType, 'motorcycle'),
+      ),
+    )
     .get()
 
   const equip =
     existing ??
-    db.insert(equipment).values({ brand, model, year, isCustom, catalogSlug }).returning().get()
+    db.insert(equipment).values({ brand, model, year: year ?? null, equipmentType: 'motorcycle', isCustom, catalogSlug }).returning().get()
 
   if (!existing) {
     logger.info({ equipmentId: equip.id, brand, model, year, isCustom, catalogSlug }, 'Equipment created')
@@ -149,23 +219,23 @@ router.post('/', validateBody(createSchema), (req, res) => {
 
   const [userEquip] = db
     .insert(userEquipment)
-    .values({ equipmentId: equip.id, currentValue, acquiredAt: new Date() })
+    .values({ equipmentId: equip.id, currentValue: resolvedCurrentValue, unit: 'km', acquiredAt: new Date() })
     .returning()
     .all()
 
-  db.insert(usageHistory).values({ userEquipmentId: userEquip.id, value: currentValue, recordedAt: new Date() }).run()
+  db.insert(usageHistory).values({ userEquipmentId: userEquip.id, value: resolvedCurrentValue, recordedAt: new Date() }).run()
 
   const effectiveSlug = isCustom ? 'generic-standard' : catalogSlug
   if (effectiveSlug) {
     const entry = loadCatalogEntry(effectiveSlug)
-    if (entry) seedCatalogTickets(userEquip.id, currentValue, effectiveSlug, entry.categories.flatMap((c) => c.intervals))
+    if (entry) seedCatalogTickets(userEquip.id, resolvedCurrentValue, effectiveSlug, entry.categories.flatMap((c) => c.intervals))
   }
 
   if (isCustom) {
-    logger.info({ userEquipmentId: userEquip.id }, 'Custom equipment seeded with generic intervals')
+    logger.info({ userEquipmentId: userEquip.id }, 'Custom motorcycle seeded with generic intervals')
   }
 
-  res.status(201).json({ ...userEquip, brand, model, year, isCustom, catalogSlug })
+  res.status(201).json({ ...userEquip, brand, model, year: year ?? null, isCustom, catalogSlug, equipmentType: 'motorcycle' })
 })
 
 router.post('/:id/import-intervals', (req, res) => {

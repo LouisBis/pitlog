@@ -162,6 +162,12 @@ router.patch('/:id/interval', validateBody(updateIntervalSchema), (req, res) => 
     return
   }
 
+  if (userEquip.unit === 'none' && customValue != null) {
+    logger.warn({ ticketId: id, userEquipmentId: ticket.userEquipmentId }, 'Value-based interval rejected: equipment has no unit')
+    res.status(422).json({ error: 'Cannot set a value-based interval on equipment with no unit of measurement' })
+    return
+  }
+
   if (ticket.catalogSlug && ticket.intervalSlug) {
     db.insert(intervalOverrides)
       .values({

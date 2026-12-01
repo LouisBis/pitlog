@@ -47,7 +47,7 @@ describe('POST /api/v1/user-equipment', () => {
   it('creates a user equipment matched to the catalogue and records initial value', async () => {
     const res = await request(app)
       .post('/api/v1/user-equipment')
-      .send({ brand: 'Suzuki', model: 'GSF 600 Bandit', year: 1997, currentValue: 5000 })
+      .send({ brand: 'Suzuki', model: 'GSF 600 Bandit', year: 1997, equipmentType: 'motorcycle', currentValue: 5000 })
 
     expect(res.status).toBe(201)
     expect(res.body.currentValue).toBe(5000)
@@ -62,7 +62,7 @@ describe('POST /api/v1/user-equipment', () => {
   it('auto-seeds tickets from catalogue intervals on creation', async () => {
     await request(app)
       .post('/api/v1/user-equipment')
-      .send({ brand: 'Suzuki', model: 'GSF 600 Bandit', year: 1997, currentValue: 5000 })
+      .send({ brand: 'Suzuki', model: 'GSF 600 Bandit', year: 1997, equipmentType: 'motorcycle', currentValue: 5000 })
 
     const [userEquip] = db.select().from(userEquipment).all()
     const seeded = db.select().from(tickets).where(eq(tickets.userEquipmentId, userEquip.id)).all()
@@ -77,7 +77,7 @@ describe('POST /api/v1/user-equipment', () => {
   it('creates a custom equipment and seeds generic intervals', async () => {
     const res = await request(app)
       .post('/api/v1/user-equipment')
-      .send({ brand: 'Honda', model: 'CB500', year: 2020, currentValue: 3000 })
+      .send({ brand: 'Honda', model: 'CB500', year: 2020, equipmentType: 'motorcycle', currentValue: 3000 })
 
     expect(res.status).toBe(201)
     expect(res.body.isCustom).toBe(true)
@@ -92,10 +92,10 @@ describe('POST /api/v1/user-equipment', () => {
   it('reuses an existing catalogue entry when brand+model+year already exists', async () => {
     await request(app)
       .post('/api/v1/user-equipment')
-      .send({ brand: 'Suzuki', model: 'GSF 600 Bandit', year: 1997, currentValue: 5000 })
+      .send({ brand: 'Suzuki', model: 'GSF 600 Bandit', year: 1997, equipmentType: 'motorcycle', currentValue: 5000 })
     await request(app)
       .post('/api/v1/user-equipment')
-      .send({ brand: 'Suzuki', model: 'GSF 600 Bandit', year: 1997, currentValue: 8000 })
+      .send({ brand: 'Suzuki', model: 'GSF 600 Bandit', year: 1997, equipmentType: 'motorcycle', currentValue: 8000 })
 
     const suzukis = db
       .select()
@@ -107,6 +107,83 @@ describe('POST /api/v1/user-equipment', () => {
 
   it('returns 400 for missing fields', async () => {
     const res = await request(app).post('/api/v1/user-equipment').send({ brand: 'Suzuki', currentValue: 5000 })
+    expect(res.status).toBe(400)
+  })
+})
+
+describe('POST /api/v1/user-equipment — non-motorcycle types', () => {
+  it('creates a tractor with hours unit and seeds the default template', async () => {
+    const res = await request(app)
+      .post('/api/v1/user-equipment')
+      .send({ brand: 'Kubota', model: 'B1-14', equipmentType: 'tractor', currentValue: 120 })
+
+    expect(res.status).toBe(201)
+    expect(res.body.equipmentType).toBe('tractor')
+    expect(res.body.unit).toBe('hours')
+    expect(res.body.currentValue).toBe(120)
+
+    const todos = db
+      .select()
+      .from(tickets)
+      .where(and(eq(tickets.userEquipmentId, res.body.id), eq(tickets.status, 'todo')))
+      .all()
+    expect(todos.length).toBeGreaterThan(0)
+    expect(todos.every((t) => t.catalogSlug === null)).toBe(true)
+  })
+
+  it('creates a bike with km unit and seeds the default template', async () => {
+    const res = await request(app)
+      .post('/api/v1/user-equipment')
+      .send({ brand: 'Decathlon', model: 'Riverside', equipmentType: 'bike', currentValue: 300 })
+
+    expect(res.status).toBe(201)
+    expect(res.body.unit).toBe('km')
+    const todos = db
+      .select()
+      .from(tickets)
+      .where(eq(tickets.userEquipmentId, res.body.id))
+      .all()
+    expect(todos.length).toBeGreaterThan(0)
+  })
+
+  it('creates "other" equipment with an explicit unit and seeds nothing', async () => {
+    const res = await request(app)
+      .post('/api/v1/user-equipment')
+      .send({ brand: 'Generic', model: 'Lawnmower', equipmentType: 'other', unit: 'hours', currentValue: 10 })
+
+    expect(res.status).toBe(201)
+    expect(res.body.unit).toBe('hours')
+    const todos = db.select().from(tickets).where(eq(tickets.userEquipmentId, res.body.id)).all()
+    expect(todos).toHaveLength(0)
+  })
+
+  it('creates "other" equipment with unit "none" and no currentValue', async () => {
+    const res = await request(app)
+      .post('/api/v1/user-equipment')
+      .send({ brand: 'Generic', model: 'Tool box', equipmentType: 'other', unit: 'none' })
+
+    expect(res.status).toBe(201)
+    expect(res.body.unit).toBe('none')
+  })
+
+  it('returns 400 when equipmentType is "other" with no unit', async () => {
+    const res = await request(app)
+      .post('/api/v1/user-equipment')
+      .send({ brand: 'Generic', model: 'Thing', equipmentType: 'other' })
+    expect(res.status).toBe(400)
+  })
+
+  it('returns 400 when a fixed type is sent together with an explicit unit', async () => {
+    const res = await request(app)
+      .post('/api/v1/user-equipment')
+      .send({ brand: 'Kubota', model: 'B1-14', equipmentType: 'tractor', unit: 'km', currentValue: 10 })
+    expect(res.status).toBe(400)
+  })
+
+  it('returns 400 when unit is "none" together with a currentValue', async () => {
+    const res = await request(app)
+      .post('/api/v1/user-equipment')
+      .send({ brand: 'Generic', model: 'Tool box', equipmentType: 'other', unit: 'none', currentValue: 5 })
     expect(res.status).toBe(400)
   })
 })
