@@ -6,7 +6,7 @@ Pitlog needs to predict when a service interval will be due, not just report the
 
 ## Decision
 
-Compute a **sliding window velocity** (km/day) from the last N km entries stored in `KmHistory`.
+Compute a **sliding window velocity** (km/day) from the last N km entries stored in `usageHistory`.
 
 ```text
 velocity     = (latest_km - oldest_km_in_window) / days_in_window
@@ -29,8 +29,8 @@ Default window: last **10 entries**. This balances responsiveness to recent ridi
 
 ## Consequences
 
-- Every km entry saved to `KmHistory` with its timestamp
-- Velocity recalculated on each board load via `GET /user-motorcycles/:id/velocity`
+- Every km entry saved to `usageHistory` with its timestamp
+- Velocity recalculated on each board load via `GET /api/v1/user-equipment/:id/velocity`
 - UI shows estimated days remaining alongside the km gap badge
 - Returns `null` (no time estimate shown) if fewer than 2 entries exist in the window
 - Future: staleness guard (no entry in > 30 days) and adaptive window size
