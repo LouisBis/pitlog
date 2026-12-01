@@ -139,6 +139,19 @@ describe('POST /api/v1/tickets', () => {
     const res = await request(app).post('/api/v1/tickets').send({ userEquipmentId: userEquipId })
     expect(res.status).toBe(400)
   })
+
+  it('returns 422 when setting a targetValue on unit-"none" equipment', async () => {
+    const res1 = await request(app)
+      .post('/api/v1/user-equipment')
+      .send({ brand: 'Generic', model: 'Tool box', equipmentType: 'other', unit: 'none' })
+    const userEquipmentId = res1.body.id
+
+    const res = await request(app)
+      .post('/api/v1/tickets')
+      .send({ userEquipmentId, operation: 'Check', targetValue: 10 })
+
+    expect(res.status).toBe(422)
+  })
 })
 
 describe('PATCH /api/v1/tickets/:id/status', () => {
@@ -376,6 +389,22 @@ describe('PATCH /api/v1/tickets/:id', () => {
 
     const res = await request(app).patch(`/api/v1/tickets/${ticket.id}`).send({})
     expect(res.status).toBe(400)
+  })
+
+  it('returns 422 when setting a targetValue on unit-"none" equipment', async () => {
+    const res1 = await request(app)
+      .post('/api/v1/user-equipment')
+      .send({ brand: 'Generic', model: 'Tool box', equipmentType: 'other', unit: 'none' })
+    const userEquipmentId = res1.body.id
+
+    const [ticket] = db
+      .insert(tickets)
+      .values({ userEquipmentId, operation: 'Check', status: 'todo' })
+      .returning()
+      .all()
+
+    const res = await request(app).patch(`/api/v1/tickets/${ticket.id}`).send({ targetValue: 10 })
+    expect(res.status).toBe(422)
   })
 })
 

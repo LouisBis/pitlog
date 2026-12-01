@@ -13,7 +13,7 @@ import {
   type TicketStatus,
 } from '../db/schema/index.js'
 import { validateBody } from '../middleware/validate.js'
-import { regenerateIfDue } from '../lib/ticketRegeneration.js'
+import { regenerateIfDue, hasNoValueUnit } from '../lib/ticketRegeneration.js'
 import logger from '../lib/logger.js'
 import { parseId } from '../lib/parseId.js'
 
@@ -96,6 +96,12 @@ router.post('/', validateBody(createSchema), (req, res) => {
     return
   }
 
+  if (body.targetValue != null && hasNoValueUnit(body.userEquipmentId)) {
+    logger.warn({ userEquipmentId: body.userEquipmentId }, 'Value-based target rejected: equipment has no unit of measurement')
+    res.status(422).json({ error: 'Cannot set a value-based target on equipment with no unit of measurement' })
+    return
+  }
+
   const [created] = db.insert(tickets).values(body).returning().all()
 
   logger.info({ ticketId: created.id, operation: created.operation, userEquipmentId: body.userEquipmentId }, 'Ticket created')
@@ -162,7 +168,7 @@ router.patch('/:id/interval', validateBody(updateIntervalSchema), (req, res) => 
     return
   }
 
-  if (userEquip.unit === 'none' && customValue != null) {
+  if (customValue != null && hasNoValueUnit(ticket.userEquipmentId)) {
     logger.warn({ ticketId: id, userEquipmentId: ticket.userEquipmentId }, 'Value-based interval rejected: equipment has no unit')
     res.status(422).json({ error: 'Cannot set a value-based interval on equipment with no unit of measurement' })
     return
@@ -236,6 +242,12 @@ router.patch('/:id', validateBody(updateTicketSchema), (req, res) => {
   if (!ticket) {
     logger.warn({ ticketId: id }, 'Ticket not found for update')
     res.status(404).json({ error: 'Ticket not found' })
+    return
+  }
+
+  if (body.targetValue != null && hasNoValueUnit(ticket.userEquipmentId)) {
+    logger.warn({ ticketId: id, userEquipmentId: ticket.userEquipmentId }, 'Value-based target rejected: equipment has no unit of measurement')
+    res.status(422).json({ error: 'Cannot set a value-based target on equipment with no unit of measurement' })
     return
   }
 

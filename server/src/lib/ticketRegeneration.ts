@@ -1,8 +1,15 @@
 import { and, eq } from 'drizzle-orm'
 import { db } from '../db/index.js'
-import { tickets, intervalOverrides, customIntervals } from '../db/schema/index.js'
+import { tickets, intervalOverrides, customIntervals, userEquipment } from '../db/schema/index.js'
 import { loadCatalogEntry } from './catalog.js'
 import logger from './logger.js'
+
+/** True if this equipment tracks no value axis (unit: 'none') — a value-based
+ *  target/interval/override must never be written for it. */
+export function hasNoValueUnit(userEquipmentId: number): boolean {
+  const row = db.select({ unit: userEquipment.unit }).from(userEquipment).where(eq(userEquipment.id, userEquipmentId)).get()
+  return row?.unit === 'none'
+}
 
 /** Returns effective value/days for a ticket, applying intervalOverrides or customIntervals. */
 export function resolveInterval(
