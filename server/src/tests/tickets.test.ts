@@ -6,53 +6,53 @@ import { db } from '../db/index.js'
 import {
   intervalOverrides,
   customIntervals,
-  kmHistory,
-  motorcycles,
-  userMotorcycles,
+  usageHistory,
+  equipment,
+  userEquipment,
   tickets,
   ticketParts,
 } from '../db/schema/index.js'
 
-let motoId: number
-let userMotoId: number
+let equipId: number
+let userEquipId: number
 
 beforeEach(() => {
   db.delete(intervalOverrides).run()
   db.delete(ticketParts).run()
   db.delete(tickets).run()
   db.delete(customIntervals).run()
-  db.delete(kmHistory).run()
-  db.delete(userMotorcycles).run()
-  db.delete(motorcycles).run()
+  db.delete(usageHistory).run()
+  db.delete(userEquipment).run()
+  db.delete(equipment).run()
 
-  const [moto] = db
-    .insert(motorcycles)
+  const [equip] = db
+    .insert(equipment)
     .values({ brand: 'Suzuki', model: 'GSF 600 Bandit', year: 1997, isCustom: false, catalogSlug: 'suzuki-gsf600-bandit-1995-1999' })
     .returning()
     .all()
-  motoId = moto.id
+  equipId = equip.id
 
-  const [userMoto] = db
-    .insert(userMotorcycles)
-    .values({ motorcycleId: motoId, currentKm: 8500, acquiredAt: new Date('2022-01-01') })
+  const [userEquip] = db
+    .insert(userEquipment)
+    .values({ equipmentId: equipId, currentValue: 8500, acquiredAt: new Date('2022-01-01') })
     .returning()
     .all()
-  userMotoId = userMoto.id
+  userEquipId = userEquip.id
 })
 
 describe('GET /api/v1/tickets', () => {
   it('returns empty array when no tickets', async () => {
-    const res = await request(app).get(`/api/v1/tickets?userMotorcycleId=${userMotoId}`)
+    const res = await request(app).get(`/api/v1/tickets?userEquipmentId=${userEquipId}`)
     expect(res.status).toBe(200)
     expect(res.body).toHaveLength(0)
   })
 
-  it('returns tickets for the given user motorcycle', async () => {
+  it('returns tickets for the given user equipment', async () => {
     db.insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Oil change', status: 'todo' })
+      .values({ userEquipmentId: userEquipId, operation: 'Oil change', status: 'todo' })
       .run()
 
-    const res = await request(app).get(`/api/v1/tickets?userMotorcycleId=${userMotoId}`)
+    const res = await request(app).get(`/api/v1/tickets?userEquipmentId=${userEquipId}`)
     expect(res.status).toBe(200)
     expect(res.body).toHaveLength(1)
     expect(res.body[0].operation).toBe('Oil change')
@@ -61,24 +61,24 @@ describe('GET /api/v1/tickets', () => {
   it('includes photoBase64', async () => {
     db.insert(tickets)
       .values({
-        userMotorcycleId: userMotoId,
+        userEquipmentId: userEquipId,
         operation: 'Oil change',
         status: 'done',
-        doneKm: 8500,
+        doneValue: 8500,
         doneAt: new Date(),
         photoBase64: 'data:image/jpeg;base64,AAAA',
       })
       .run()
 
-    const res = await request(app).get(`/api/v1/tickets?userMotorcycleId=${userMotoId}`)
+    const res = await request(app).get(`/api/v1/tickets?userEquipmentId=${userEquipId}`)
     expect(res.status).toBe(200)
     expect(res.body[0].photoBase64).toBe('data:image/jpeg;base64,AAAA')
   })
 
-  it('includes customKm and customDays from interval_overrides', async () => {
+  it('includes customValue and customDays from interval_overrides', async () => {
     db.insert(tickets)
       .values({
-        userMotorcycleId: userMotoId,
+        userEquipmentId: userEquipId,
         catalogSlug: 'suzuki-gsf600-bandit-1995-1999',
         intervalSlug: 'oil-change',
         operation: 'Engine oil change',
@@ -88,32 +88,32 @@ describe('GET /api/v1/tickets', () => {
 
     db.insert(intervalOverrides)
       .values({
-        userMotorcycleId: userMotoId,
+        userEquipmentId: userEquipId,
         catalogSlug: 'suzuki-gsf600-bandit-1995-1999',
         intervalSlug: 'oil-change',
-        customKm: 4000,
+        customValue: 4000,
         customDays: null,
       })
       .run()
 
-    const res = await request(app).get(`/api/v1/tickets?userMotorcycleId=${userMotoId}`)
+    const res = await request(app).get(`/api/v1/tickets?userEquipmentId=${userEquipId}`)
     expect(res.status).toBe(200)
-    expect(res.body[0].customKm).toBe(4000)
+    expect(res.body[0].customValue).toBe(4000)
     expect(res.body[0].customDays).toBeNull()
   })
 
-  it('returns null customKm/customDays when no override exists', async () => {
+  it('returns null customValue/customDays when no override exists', async () => {
     db.insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Chain lube', status: 'todo' })
+      .values({ userEquipmentId: userEquipId, operation: 'Chain lube', status: 'todo' })
       .run()
 
-    const res = await request(app).get(`/api/v1/tickets?userMotorcycleId=${userMotoId}`)
+    const res = await request(app).get(`/api/v1/tickets?userEquipmentId=${userEquipId}`)
     expect(res.status).toBe(200)
-    expect(res.body[0].customKm).toBeNull()
+    expect(res.body[0].customValue).toBeNull()
     expect(res.body[0].customDays).toBeNull()
   })
 
-  it('returns 400 when userMotorcycleId is missing', async () => {
+  it('returns 400 when userEquipmentId is missing', async () => {
     const res = await request(app).get('/api/v1/tickets')
     expect(res.status).toBe(400)
   })
@@ -123,20 +123,20 @@ describe('POST /api/v1/tickets', () => {
   it('creates a ticket', async () => {
     const res = await request(app)
       .post('/api/v1/tickets')
-      .send({ userMotorcycleId: userMotoId, operation: 'Chain lubrication' })
+      .send({ userEquipmentId: userEquipId, operation: 'Chain lubrication' })
 
     expect(res.status).toBe(201)
     expect(res.body.operation).toBe('Chain lubrication')
     expect(res.body.status).toBe('todo')
   })
 
-  it('returns 404 for unknown userMotorcycleId', async () => {
-    const res = await request(app).post('/api/v1/tickets').send({ userMotorcycleId: 999, operation: 'Oil change' })
+  it('returns 404 for unknown userEquipmentId', async () => {
+    const res = await request(app).post('/api/v1/tickets').send({ userEquipmentId: 999, operation: 'Oil change' })
     expect(res.status).toBe(404)
   })
 
   it('returns 400 for missing fields', async () => {
-    const res = await request(app).post('/api/v1/tickets').send({ userMotorcycleId: userMotoId })
+    const res = await request(app).post('/api/v1/tickets').send({ userEquipmentId: userEquipId })
     expect(res.status).toBe(400)
   })
 })
@@ -145,7 +145,7 @@ describe('PATCH /api/v1/tickets/:id/status', () => {
   it('updates ticket status', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Tire check', status: 'todo' })
+      .values({ userEquipmentId: userEquipId, operation: 'Tire check', status: 'todo' })
       .returning()
       .all()
 
@@ -155,10 +155,10 @@ describe('PATCH /api/v1/tickets/:id/status', () => {
     expect(res.body.status).toBe('in_progress')
   })
 
-  it('sets doneKm and doneAt when status becomes done', async () => {
+  it('sets doneValue and doneAt when status becomes done', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Oil change', status: 'in_progress' })
+      .values({ userEquipmentId: userEquipId, operation: 'Oil change', status: 'in_progress' })
       .returning()
       .all()
 
@@ -166,14 +166,14 @@ describe('PATCH /api/v1/tickets/:id/status', () => {
 
     expect(res.status).toBe(200)
     expect(res.body.status).toBe('done')
-    expect(res.body.doneKm).toBe(8500)
+    expect(res.body.doneValue).toBe(8500)
     expect(res.body.doneAt).toBeTruthy()
   })
 
   it('done tickets are immutable — all transitions from done return 422', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Oil change', status: 'done', doneKm: 8500, doneAt: new Date() })
+      .values({ userEquipmentId: userEquipId, operation: 'Oil change', status: 'done', doneValue: 8500, doneAt: new Date() })
       .returning()
       .all()
 
@@ -186,12 +186,12 @@ describe('PATCH /api/v1/tickets/:id/status', () => {
   it('returns 422 for invalid transitions (todo → done, part_ordered → done)', async () => {
     const [t1] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'A', status: 'todo' })
+      .values({ userEquipmentId: userEquipId, operation: 'A', status: 'todo' })
       .returning()
       .all()
     const [t2] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'B', status: 'part_ordered' })
+      .values({ userEquipmentId: userEquipId, operation: 'B', status: 'part_ordered' })
       .returning()
       .all()
 
@@ -200,9 +200,9 @@ describe('PATCH /api/v1/tickets/:id/status', () => {
   })
 
   it('allows all valid forward and backward transitions', async () => {
-    const [t1] = db.insert(tickets).values({ userMotorcycleId: userMotoId, operation: 'A', status: 'todo' }).returning().all()
-    const [t2] = db.insert(tickets).values({ userMotorcycleId: userMotoId, operation: 'B', status: 'part_ordered' }).returning().all()
-    const [t3] = db.insert(tickets).values({ userMotorcycleId: userMotoId, operation: 'C', status: 'in_progress' }).returning().all()
+    const [t1] = db.insert(tickets).values({ userEquipmentId: userEquipId, operation: 'A', status: 'todo' }).returning().all()
+    const [t2] = db.insert(tickets).values({ userEquipmentId: userEquipId, operation: 'B', status: 'part_ordered' }).returning().all()
+    const [t3] = db.insert(tickets).values({ userEquipmentId: userEquipId, operation: 'C', status: 'in_progress' }).returning().all()
 
     expect((await request(app).patch(`/api/v1/tickets/${t1.id}/status`).send({ status: 'part_ordered' })).status).toBe(200)
     expect((await request(app).patch(`/api/v1/tickets/${t1.id}/status`).send({ status: 'todo' })).status).toBe(200)
@@ -220,7 +220,7 @@ describe('PATCH /api/v1/tickets/:id/status', () => {
   it('returns 400 for invalid status', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Brakes', status: 'todo' })
+      .values({ userEquipmentId: userEquipId, operation: 'Brakes', status: 'todo' })
       .returning()
       .all()
 
@@ -233,7 +233,7 @@ describe('PATCH /api/v1/tickets/:id/status', () => {
     const [ticket] = db
       .insert(tickets)
       .values({
-        userMotorcycleId: userMotoId,
+        userEquipmentId: userEquipId,
         catalogSlug: 'suzuki-gsf600-bandit-1995-1999',
         intervalSlug: 'oil-change',
         operation: 'Engine oil change',
@@ -244,13 +244,13 @@ describe('PATCH /api/v1/tickets/:id/status', () => {
 
     await request(app).patch(`/api/v1/tickets/${ticket.id}/status`).send({ status: 'done' })
 
-    const all = db.select().from(tickets).where(eq(tickets.userMotorcycleId, userMotoId)).all()
+    const all = db.select().from(tickets).where(eq(tickets.userEquipmentId, userEquipId)).all()
     expect(all).toHaveLength(2)
 
     const next = all.find((t) => t.id !== ticket.id)!
     expect(next.status).toBe('todo')
     expect(next.operation).toBe('Engine oil change')
-    expect(next.targetKm).toBe(8500 + 6000)
+    expect(next.targetValue).toBe(8500 + 6000)
     expect(next.catalogSlug).toBe('suzuki-gsf600-bandit-1995-1999')
     expect(next.intervalSlug).toBe('oil-change')
   })
@@ -260,7 +260,7 @@ describe('PATCH /api/v1/tickets/:id/status', () => {
     const [ticket] = db
       .insert(tickets)
       .values({
-        userMotorcycleId: userMotoId,
+        userEquipmentId: userEquipId,
         catalogSlug: 'suzuki-gsf600-bandit-1995-1999',
         intervalSlug: 'brake-fluid-replacement',
         operation: 'Brake fluid replacement',
@@ -271,22 +271,22 @@ describe('PATCH /api/v1/tickets/:id/status', () => {
 
     await request(app).patch(`/api/v1/tickets/${ticket.id}/status`).send({ status: 'done' })
 
-    const all = db.select().from(tickets).where(eq(tickets.userMotorcycleId, userMotoId)).all()
+    const all = db.select().from(tickets).where(eq(tickets.userEquipmentId, userEquipId)).all()
     const next = all.find((t) => t.id !== ticket.id)!
-    expect(next.targetKm).toBeNull()
+    expect(next.targetValue).toBeNull()
     expect(next.targetDate).toBeTruthy()
   })
 
   it('does not regenerate when ticket has no interval', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Custom check', status: 'in_progress' })
+      .values({ userEquipmentId: userEquipId, operation: 'Custom check', status: 'in_progress' })
       .returning()
       .all()
 
     await request(app).patch(`/api/v1/tickets/${ticket.id}/status`).send({ status: 'done' })
 
-    const all = db.select().from(tickets).where(eq(tickets.userMotorcycleId, userMotoId)).all()
+    const all = db.select().from(tickets).where(eq(tickets.userEquipmentId, userEquipId)).all()
     expect(all).toHaveLength(1)
   })
 
@@ -294,10 +294,10 @@ describe('PATCH /api/v1/tickets/:id/status', () => {
     // Catalog default is 6000 km, override sets 4000 km
     db.insert(intervalOverrides)
       .values({
-        userMotorcycleId: userMotoId,
+        userEquipmentId: userEquipId,
         catalogSlug: 'suzuki-gsf600-bandit-1995-1999',
         intervalSlug: 'oil-change',
-        customKm: 4000,
+        customValue: 4000,
         customDays: null,
       })
       .run()
@@ -305,7 +305,7 @@ describe('PATCH /api/v1/tickets/:id/status', () => {
     const [ticket] = db
       .insert(tickets)
       .values({
-        userMotorcycleId: userMotoId,
+        userEquipmentId: userEquipId,
         catalogSlug: 'suzuki-gsf600-bandit-1995-1999',
         intervalSlug: 'oil-change',
         operation: 'Engine oil change',
@@ -316,9 +316,9 @@ describe('PATCH /api/v1/tickets/:id/status', () => {
 
     await request(app).patch(`/api/v1/tickets/${ticket.id}/status`).send({ status: 'done' })
 
-    const all = db.select().from(tickets).where(eq(tickets.userMotorcycleId, userMotoId)).all()
+    const all = db.select().from(tickets).where(eq(tickets.userEquipmentId, userEquipId)).all()
     const next = all.find((t) => t.id !== ticket.id)!
-    expect(next.targetKm).toBe(8500 + 4000)
+    expect(next.targetValue).toBe(8500 + 4000)
   })
 })
 
@@ -326,7 +326,7 @@ describe('PATCH /api/v1/tickets/:id', () => {
   it('updates operation', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Oil change', status: 'todo' })
+      .values({ userEquipmentId: userEquipId, operation: 'Oil change', status: 'todo' })
       .returning()
       .all()
 
@@ -336,30 +336,30 @@ describe('PATCH /api/v1/tickets/:id', () => {
     expect(res.body.operation).toBe('Full oil change')
   })
 
-  it('updates targetKm', async () => {
+  it('updates targetValue', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Tires', status: 'todo', targetKm: 10000 })
+      .values({ userEquipmentId: userEquipId, operation: 'Tires', status: 'todo', targetValue: 10000 })
       .returning()
       .all()
 
-    const res = await request(app).patch(`/api/v1/tickets/${ticket.id}`).send({ targetKm: 12000 })
+    const res = await request(app).patch(`/api/v1/tickets/${ticket.id}`).send({ targetValue: 12000 })
 
     expect(res.status).toBe(200)
-    expect(res.body.targetKm).toBe(12000)
+    expect(res.body.targetValue).toBe(12000)
   })
 
-  it('clears targetKm when null is sent', async () => {
+  it('clears targetValue when null is sent', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Tires', status: 'todo', targetKm: 10000 })
+      .values({ userEquipmentId: userEquipId, operation: 'Tires', status: 'todo', targetValue: 10000 })
       .returning()
       .all()
 
-    const res = await request(app).patch(`/api/v1/tickets/${ticket.id}`).send({ targetKm: null })
+    const res = await request(app).patch(`/api/v1/tickets/${ticket.id}`).send({ targetValue: null })
 
     expect(res.status).toBe(200)
-    expect(res.body.targetKm).toBeNull()
+    expect(res.body.targetValue).toBeNull()
   })
 
   it('returns 404 for unknown ticket', async () => {
@@ -370,7 +370,7 @@ describe('PATCH /api/v1/tickets/:id', () => {
   it('returns 400 when no field is provided', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Tires', status: 'todo' })
+      .values({ userEquipmentId: userEquipId, operation: 'Tires', status: 'todo' })
       .returning()
       .all()
 
@@ -383,7 +383,7 @@ describe('DELETE /api/v1/tickets/:id', () => {
   it('deletes an existing ticket', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Oil change', status: 'todo' })
+      .values({ userEquipmentId: userEquipId, operation: 'Oil change', status: 'todo' })
       .returning()
       .all()
 
@@ -405,36 +405,36 @@ describe('PATCH /api/v1/tickets/:id/interval', () => {
     const [ticket] = db
       .insert(tickets)
       .values({
-        userMotorcycleId: userMotoId,
+        userEquipmentId: userEquipId,
         catalogSlug: 'suzuki-gsf600-bandit-1995-1999',
         intervalSlug: 'oil-change',
         operation: 'Engine oil change',
         status: 'todo',
-        targetKm: 14500,
+        targetValue: 14500,
       })
       .returning()
       .all()
 
-    const res = await request(app).patch(`/api/v1/tickets/${ticket.id}/interval`).send({ customKm: 4000 })
+    const res = await request(app).patch(`/api/v1/tickets/${ticket.id}/interval`).send({ customValue: 4000 })
 
     expect(res.status).toBe(200)
-    expect(res.body.targetKm).toBe(8500 + 4000)
+    expect(res.body.targetValue).toBe(8500 + 4000)
 
     const overrides = db.select().from(intervalOverrides).all()
     expect(overrides).toHaveLength(1)
-    expect(overrides[0].customKm).toBe(4000)
+    expect(overrides[0].customValue).toBe(4000)
   })
 
   it('creates a customIntervals entry and links it for a ticket with no interval', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Fork oil', status: 'todo' })
+      .values({ userEquipmentId: userEquipId, operation: 'Fork oil', status: 'todo' })
       .returning()
       .all()
 
     const res = await request(app)
       .patch(`/api/v1/tickets/${ticket.id}/interval`)
-      .send({ operation: 'Fork oil', customKm: 12000 })
+      .send({ operation: 'Fork oil', customValue: 12000 })
 
     expect(res.status).toBe(200)
 
@@ -443,17 +443,17 @@ describe('PATCH /api/v1/tickets/:id/interval', () => {
 
     const custom = db.select().from(customIntervals).all()
     expect(custom).toHaveLength(1)
-    expect(custom[0].intervalKm).toBe(12000)
+    expect(custom[0].intervalValue).toBe(12000)
   })
 
   it('returns 400 when operation is missing for a custom ticket with no interval', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Fork oil', status: 'todo' })
+      .values({ userEquipmentId: userEquipId, operation: 'Fork oil', status: 'todo' })
       .returning()
       .all()
 
-    const res = await request(app).patch(`/api/v1/tickets/${ticket.id}/interval`).send({ customKm: 12000 })
+    const res = await request(app).patch(`/api/v1/tickets/${ticket.id}/interval`).send({ customValue: 12000 })
     expect(res.status).toBe(400)
   })
 
@@ -461,7 +461,7 @@ describe('PATCH /api/v1/tickets/:id/interval', () => {
     const [ticket] = db
       .insert(tickets)
       .values({
-        userMotorcycleId: userMotoId,
+        userEquipmentId: userEquipId,
         catalogSlug: 'suzuki-gsf600-bandit-1995-1999',
         intervalSlug: 'oil-change',
         operation: 'Engine oil change',
@@ -470,16 +470,16 @@ describe('PATCH /api/v1/tickets/:id/interval', () => {
       .returning()
       .all()
 
-    await request(app).patch(`/api/v1/tickets/${ticket.id}/interval`).send({ customKm: 4000 })
-    await request(app).patch(`/api/v1/tickets/${ticket.id}/interval`).send({ customKm: 3500 })
+    await request(app).patch(`/api/v1/tickets/${ticket.id}/interval`).send({ customValue: 4000 })
+    await request(app).patch(`/api/v1/tickets/${ticket.id}/interval`).send({ customValue: 3500 })
 
     const overrides = db.select().from(intervalOverrides).all()
     expect(overrides).toHaveLength(1)
-    expect(overrides[0].customKm).toBe(3500)
+    expect(overrides[0].customValue).toBe(3500)
   })
 
   it('returns 404 for unknown ticket', async () => {
-    const res = await request(app).patch('/api/v1/tickets/999/interval').send({ customKm: 5000 })
+    const res = await request(app).patch('/api/v1/tickets/999/interval').send({ customValue: 5000 })
     expect(res.status).toBe(404)
   })
 })
@@ -488,7 +488,7 @@ describe('GET /api/v1/tickets/:id/parts', () => {
   it('returns empty array when no parts', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Oil change', status: 'todo' })
+      .values({ userEquipmentId: userEquipId, operation: 'Oil change', status: 'todo' })
       .returning()
       .all()
 
@@ -500,7 +500,7 @@ describe('GET /api/v1/tickets/:id/parts', () => {
   it('returns parts for the given ticket', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Oil change', status: 'todo' })
+      .values({ userEquipmentId: userEquipId, operation: 'Oil change', status: 'todo' })
       .returning()
       .all()
 
@@ -525,7 +525,7 @@ describe('POST /api/v1/tickets/:id/parts', () => {
   it('creates a part for a ticket', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Oil change', status: 'todo' })
+      .values({ userEquipmentId: userEquipId, operation: 'Oil change', status: 'todo' })
       .returning()
       .all()
 
@@ -548,7 +548,7 @@ describe('POST /api/v1/tickets/:id/parts', () => {
   it('defaults quantity to 1', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Oil change', status: 'todo' })
+      .values({ userEquipmentId: userEquipId, operation: 'Oil change', status: 'todo' })
       .returning()
       .all()
 
@@ -566,7 +566,7 @@ describe('POST /api/v1/tickets/:id/parts', () => {
   it('returns 400 when name is missing', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Oil change', status: 'todo' })
+      .values({ userEquipmentId: userEquipId, operation: 'Oil change', status: 'todo' })
       .returning()
       .all()
 
@@ -579,7 +579,7 @@ describe('DELETE /api/v1/tickets/:id/parts/:partId', () => {
   it('deletes a part', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Oil change', status: 'todo' })
+      .values({ userEquipmentId: userEquipId, operation: 'Oil change', status: 'todo' })
       .returning()
       .all()
 
@@ -595,7 +595,7 @@ describe('DELETE /api/v1/tickets/:id/parts/:partId', () => {
   it('returns 404 for unknown part', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Oil change', status: 'todo' })
+      .values({ userEquipmentId: userEquipId, operation: 'Oil change', status: 'todo' })
       .returning()
       .all()
 
@@ -606,13 +606,13 @@ describe('DELETE /api/v1/tickets/:id/parts/:partId', () => {
   it('returns 404 when part does not belong to the ticket', async () => {
     const [ticket1] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Oil change', status: 'todo' })
+      .values({ userEquipmentId: userEquipId, operation: 'Oil change', status: 'todo' })
       .returning()
       .all()
 
     const [ticket2] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Brake pads', status: 'todo' })
+      .values({ userEquipmentId: userEquipId, operation: 'Brake pads', status: 'todo' })
       .returning()
       .all()
 
@@ -627,7 +627,7 @@ describe('PUT /api/v1/tickets/:id/photo', () => {
   it('sets the photo on a done ticket', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Oil change', status: 'done', doneKm: 8500, doneAt: new Date() })
+      .values({ userEquipmentId: userEquipId, operation: 'Oil change', status: 'done', doneValue: 8500, doneAt: new Date() })
       .returning()
       .all()
 
@@ -647,7 +647,7 @@ describe('PUT /api/v1/tickets/:id/photo', () => {
   it('returns 409 when the ticket is not done', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Oil change', status: 'todo' })
+      .values({ userEquipmentId: userEquipId, operation: 'Oil change', status: 'todo' })
       .returning()
       .all()
 
@@ -661,7 +661,7 @@ describe('PUT /api/v1/tickets/:id/photo', () => {
   it('returns 400 for an empty photoBase64', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Oil change', status: 'done', doneKm: 8500, doneAt: new Date() })
+      .values({ userEquipmentId: userEquipId, operation: 'Oil change', status: 'done', doneValue: 8500, doneAt: new Date() })
       .returning()
       .all()
 
@@ -672,7 +672,7 @@ describe('PUT /api/v1/tickets/:id/photo', () => {
   it('returns 400 for a malformed photoBase64', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Oil change', status: 'done', doneKm: 8500, doneAt: new Date() })
+      .values({ userEquipmentId: userEquipId, operation: 'Oil change', status: 'done', doneValue: 8500, doneAt: new Date() })
       .returning()
       .all()
 
@@ -683,7 +683,7 @@ describe('PUT /api/v1/tickets/:id/photo', () => {
   it('returns a JSON 413 when the body exceeds the size limit', async () => {
     const [ticket] = db
       .insert(tickets)
-      .values({ userMotorcycleId: userMotoId, operation: 'Oil change', status: 'done', doneKm: 8500, doneAt: new Date() })
+      .values({ userEquipmentId: userEquipId, operation: 'Oil change', status: 'done', doneValue: 8500, doneAt: new Date() })
       .returning()
       .all()
 
@@ -700,10 +700,10 @@ describe('DELETE /api/v1/tickets/:id/photo', () => {
     const [ticket] = db
       .insert(tickets)
       .values({
-        userMotorcycleId: userMotoId,
+        userEquipmentId: userEquipId,
         operation: 'Oil change',
         status: 'done',
-        doneKm: 8500,
+        doneValue: 8500,
         doneAt: new Date(),
         photoBase64: 'data:image/jpeg;base64,AAAA',
       })

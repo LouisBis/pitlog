@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { and, eq, ne } from 'drizzle-orm'
 import { db } from '../db/index.js'
-import { motorcycles } from '../db/schema/index.js'
+import { equipment } from '../db/schema/index.js'
 import { parseId } from '../lib/parseId.js'
 
 const router = Router()
@@ -9,8 +9,8 @@ const router = Router()
 router.get('/', (_req, res) => {
   const result = db
     .select()
-    .from(motorcycles)
-    .where(and(eq(motorcycles.isCustom, false), ne(motorcycles.brand, 'Generic')))
+    .from(equipment)
+    .where(and(eq(equipment.isCustom, false), ne(equipment.brand, 'Generic')))
     .all()
   res.json(result)
 })
@@ -19,14 +19,14 @@ router.get('/:id', (req, res) => {
   const id = parseId(req.params.id, res)
   if (id === null) return
 
-  const motorcycle = db.select().from(motorcycles).where(eq(motorcycles.id, id)).get()
+  const equip = db.select().from(equipment).where(eq(equipment.id, id)).get()
 
-  if (!motorcycle) {
-    res.status(404).json({ error: 'Motorcycle not found' })
+  if (!equip) {
+    res.status(404).json({ error: 'Equipment not found' })
     return
   }
 
-  res.json(motorcycle)
+  res.json(equip)
 })
 
 export default router

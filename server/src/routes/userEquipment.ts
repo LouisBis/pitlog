@@ -2,7 +2,7 @@ import { Router } from 'express'
 import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '../db/index.js'
-import { userMotorcycles, motorcycles, kmHistory, tickets, ticketParts, customIntervals } from '../db/schema/index.js'
+import { userEquipment, equipment, usageHistory, tickets, ticketParts, customIntervals } from '../db/schema/index.js'
 import { validateBody } from '../middleware/validate.js'
 import { computeVelocity } from '../lib/velocity.js'
 import { loadCatalogEntry, loadAllCatalogEntries } from '../lib/catalog.js'
@@ -14,8 +14,8 @@ import { regenerateIfDue } from '../lib/ticketRegeneration.js'
 const router = Router()
 
 function seedCatalogTickets(
-  userMotorcycleId: number,
-  currentKm: number,
+  userEquipmentId: number,
+  currentValue: number,
   catalogSlug: string,
   intervals: CatalogInterval[],
 ) {
@@ -24,28 +24,28 @@ function seedCatalogTickets(
   db.insert(tickets)
     .values(
       intervals.map((interval) => ({
-        userMotorcycleId,
+        userEquipmentId,
         catalogSlug,
         intervalSlug: interval.slug,
         operation: interval.operation,
         status: 'todo' as const,
-        targetKm: interval.km != null ? currentKm + interval.km : null,
+        targetValue: interval.km != null ? currentValue + interval.km : null,
         targetDate: interval.days != null ? new Date(now.getTime() + interval.days * 24 * 60 * 60 * 1000) : null,
       })),
     )
     .run()
-  logger.info({ userMotorcycleId, count: intervals.length, catalogSlug }, 'Tickets seeded from catalogue')
+  logger.info({ userEquipmentId, count: intervals.length, catalogSlug }, 'Tickets seeded from catalogue')
 }
 
 const createSchema = z.object({
   brand: z.string().min(1),
   model: z.string().min(1),
   year: z.number().int().min(1900).max(2100),
-  currentKm: z.number().int().min(0),
+  currentValue: z.number().int().min(0),
 })
 
-const updateKmSchema = z.object({
-  km: z.number().int().positive(),
+const updateValueSchema = z.object({
+  value: z.number().int().positive(),
 })
 
 /** Swatch keys the client can render as a color dot — kept in sync with
@@ -60,7 +60,7 @@ const historyEntrySchema = z
   .object({
     operation: z.string().min(1),
     doneAt: z.coerce.date(),
-    doneKm: z.number().int().min(0),
+    doneValue: z.number().int().min(0),
     catalogSlug: z.string().optional(),
     intervalSlug: z.string().optional(),
     customIntervalId: z.number().int().positive().optional(),
@@ -86,15 +86,15 @@ function groupByLatestPerInterval(created: (typeof tickets.$inferSelect)[]): (ty
   const groups = new Map<string, (typeof tickets.$inferSelect)>()
   for (const t of created) {
     const key = t.catalogSlug && t.intervalSlug ? `catalog:${t.catalogSlug}:${t.intervalSlug}` : t.customIntervalId ? `custom:${t.customIntervalId}` : null
-    if (!key || t.doneAt === null || t.doneKm === null) continue
+    if (!key || t.doneAt === null || t.doneValue === null) continue
 
     const current = groups.get(key)
     const isLater =
       !current ||
       current.doneAt === null ||
-      current.doneKm === null ||
+      current.doneValue === null ||
       t.doneAt.getTime() > current.doneAt.getTime() ||
-      (t.doneAt.getTime() === current.doneAt.getTime() && t.doneKm > current.doneKm)
+      (t.doneAt.getTime() === current.doneAt.getTime() && t.doneValue > current.doneValue)
     if (isLater) groups.set(key, t)
   }
   return [...groups.values()]
@@ -103,26 +103,26 @@ function groupByLatestPerInterval(created: (typeof tickets.$inferSelect)[]): (ty
 router.get('/', (_req, res) => {
   const result = db
     .select({
-      id: userMotorcycles.id,
-      currentKm: userMotorcycles.currentKm,
-      acquiredAt: userMotorcycles.acquiredAt,
-      accentColor: userMotorcycles.accentColor,
-      motorcycleId: motorcycles.id,
-      brand: motorcycles.brand,
-      model: motorcycles.model,
-      year: motorcycles.year,
-      isCustom: motorcycles.isCustom,
-      catalogSlug: motorcycles.catalogSlug,
+      id: userEquipment.id,
+      currentValue: userEquipment.currentValue,
+      acquiredAt: userEquipment.acquiredAt,
+      accentColor: userEquipment.accentColor,
+      equipmentId: equipment.id,
+      brand: equipment.brand,
+      model: equipment.model,
+      year: equipment.year,
+      isCustom: equipment.isCustom,
+      catalogSlug: equipment.catalogSlug,
     })
-    .from(userMotorcycles)
-    .innerJoin(motorcycles, eq(userMotorcycles.motorcycleId, motorcycles.id))
+    .from(userEquipment)
+    .innerJoin(equipment, eq(userEquipment.equipmentId, equipment.id))
     .all()
 
   res.json(result)
 })
 
 router.post('/', validateBody(createSchema), (req, res) => {
-  const { brand, model, year, currentKm } = res.locals.body as z.infer<typeof createSchema>
+  const { brand, model, year, currentValue } = res.locals.body as z.infer<typeof createSchema>
 
   const catalogEntry = loadAllCatalogEntries().find(
     (e) =>
@@ -135,64 +135,64 @@ router.post('/', validateBody(createSchema), (req, res) => {
 
   const existing = db
     .select()
-    .from(motorcycles)
-    .where(and(eq(motorcycles.brand, brand), eq(motorcycles.model, model), eq(motorcycles.year, year)))
+    .from(equipment)
+    .where(and(eq(equipment.brand, brand), eq(equipment.model, model), eq(equipment.year, year)))
     .get()
 
-  const motorcycle =
+  const equip =
     existing ??
-    db.insert(motorcycles).values({ brand, model, year, isCustom, catalogSlug }).returning().get()
+    db.insert(equipment).values({ brand, model, year, isCustom, catalogSlug }).returning().get()
 
   if (!existing) {
-    logger.info({ motorcycleId: motorcycle.id, brand, model, year, isCustom, catalogSlug }, 'Motorcycle created')
+    logger.info({ equipmentId: equip.id, brand, model, year, isCustom, catalogSlug }, 'Equipment created')
   }
 
-  const [userMoto] = db
-    .insert(userMotorcycles)
-    .values({ motorcycleId: motorcycle.id, currentKm, acquiredAt: new Date() })
+  const [userEquip] = db
+    .insert(userEquipment)
+    .values({ equipmentId: equip.id, currentValue, acquiredAt: new Date() })
     .returning()
     .all()
 
-  db.insert(kmHistory).values({ userMotorcycleId: userMoto.id, km: currentKm, recordedAt: new Date() }).run()
+  db.insert(usageHistory).values({ userEquipmentId: userEquip.id, value: currentValue, recordedAt: new Date() }).run()
 
   const effectiveSlug = isCustom ? 'generic-standard' : catalogSlug
   if (effectiveSlug) {
     const entry = loadCatalogEntry(effectiveSlug)
-    if (entry) seedCatalogTickets(userMoto.id, currentKm, effectiveSlug, entry.categories.flatMap((c) => c.intervals))
+    if (entry) seedCatalogTickets(userEquip.id, currentValue, effectiveSlug, entry.categories.flatMap((c) => c.intervals))
   }
 
   if (isCustom) {
-    logger.info({ userMotorcycleId: userMoto.id }, 'Custom motorcycle seeded with generic intervals')
+    logger.info({ userEquipmentId: userEquip.id }, 'Custom equipment seeded with generic intervals')
   }
 
-  res.status(201).json({ ...userMoto, brand, model, year, isCustom, catalogSlug })
+  res.status(201).json({ ...userEquip, brand, model, year, isCustom, catalogSlug })
 })
 
 router.post('/:id/import-intervals', (req, res) => {
   const id = parseId(req.params.id, res)
   if (id === null) return
 
-  const userMoto = db.select().from(userMotorcycles).where(eq(userMotorcycles.id, id)).get()
-  if (!userMoto) {
-    res.status(404).json({ error: 'User motorcycle not found' })
+  const userEquip = db.select().from(userEquipment).where(eq(userEquipment.id, id)).get()
+  if (!userEquip) {
+    res.status(404).json({ error: 'User equipment not found' })
     return
   }
 
-  const motorcycle = db.select().from(motorcycles).where(eq(motorcycles.id, userMoto.motorcycleId)).get()
-  if (!motorcycle) {
-    res.status(404).json({ error: 'Motorcycle not found' })
+  const equip = db.select().from(equipment).where(eq(equipment.id, userEquip.equipmentId)).get()
+  if (!equip) {
+    res.status(404).json({ error: 'Equipment not found' })
     return
   }
 
-  if (!motorcycle.catalogSlug) {
-    res.status(422).json({ error: 'No catalogue intervals for this motorcycle' })
+  if (!equip.catalogSlug) {
+    res.status(422).json({ error: 'No catalogue intervals for this equipment' })
     return
   }
 
-  const entry = loadCatalogEntry(motorcycle.catalogSlug)
+  const entry = loadCatalogEntry(equip.catalogSlug)
   const allIntervals = entry ? entry.categories.flatMap((c) => c.intervals) : []
   if (!entry || allIntervals.length === 0) {
-    res.status(422).json({ error: 'No catalogue intervals for this motorcycle' })
+    res.status(422).json({ error: 'No catalogue intervals for this equipment' })
     return
   }
 
@@ -200,16 +200,16 @@ router.post('/:id/import-intervals', (req, res) => {
     db
       .select()
       .from(tickets)
-      .where(eq(tickets.userMotorcycleId, id))
+      .where(eq(tickets.userEquipmentId, id))
       .all()
       .filter((t) => t.intervalSlug !== null && t.status !== 'done')
       .map((t) => t.intervalSlug as string),
   )
 
   const toCreate = allIntervals.filter((i) => !coveredSlugs.has(i.slug))
-  seedCatalogTickets(id, userMoto.currentKm, motorcycle.catalogSlug, toCreate)
+  seedCatalogTickets(id, userEquip.currentValue, equip.catalogSlug, toCreate)
   logger.info(
-    { userMotorcycleId: id, created: toCreate.length, skipped: allIntervals.length - toCreate.length },
+    { userEquipmentId: id, created: toCreate.length, skipped: allIntervals.length - toCreate.length },
     'Intervals imported',
   )
   res.json({ created: toCreate.length })
@@ -221,32 +221,32 @@ router.post('/:id/history/import', validateBody(importHistorySchema), (req, res)
 
   const { entries } = res.locals.body as z.infer<typeof importHistorySchema>
 
-  const userMoto = db.select().from(userMotorcycles).where(eq(userMotorcycles.id, id)).get()
-  if (!userMoto) {
-    logger.warn({ userMotorcycleId: id }, 'User motorcycle not found for history import')
-    res.status(404).json({ error: 'User motorcycle not found' })
+  const userEquip = db.select().from(userEquipment).where(eq(userEquipment.id, id)).get()
+  if (!userEquip) {
+    logger.warn({ userEquipmentId: id }, 'User equipment not found for history import')
+    res.status(404).json({ error: 'User equipment not found' })
     return
   }
 
-  const motorcycle = db.select().from(motorcycles).where(eq(motorcycles.id, userMoto.motorcycleId)).get()
+  const equip = db.select().from(equipment).where(eq(equipment.id, userEquip.equipmentId)).get()
 
   for (const e of entries) {
-    if (e.catalogSlug && e.catalogSlug !== motorcycle?.catalogSlug) {
+    if (e.catalogSlug && e.catalogSlug !== equip?.catalogSlug) {
       logger.warn(
-        { userMotorcycleId: id, catalogSlug: e.catalogSlug },
-        'History import rejected: catalogSlug does not belong to this motorcycle',
+        { userEquipmentId: id, catalogSlug: e.catalogSlug },
+        'History import rejected: catalogSlug does not belong to this equipment',
       )
-      res.status(400).json({ error: 'catalogSlug does not belong to this motorcycle' })
+      res.status(400).json({ error: 'catalogSlug does not belong to this equipment' })
       return
     }
     if (e.customIntervalId) {
       const custom = db.select().from(customIntervals).where(eq(customIntervals.id, e.customIntervalId)).get()
-      if (!custom || custom.motorcycleId !== userMoto.motorcycleId) {
+      if (!custom || custom.equipmentId !== userEquip.equipmentId) {
         logger.warn(
-          { userMotorcycleId: id, customIntervalId: e.customIntervalId },
-          'History import rejected: customIntervalId does not belong to this motorcycle',
+          { userEquipmentId: id, customIntervalId: e.customIntervalId },
+          'History import rejected: customIntervalId does not belong to this equipment',
         )
-        res.status(400).json({ error: 'customIntervalId does not belong to this motorcycle' })
+        res.status(400).json({ error: 'customIntervalId does not belong to this equipment' })
         return
       }
     }
@@ -256,11 +256,11 @@ router.post('/:id/history/import', validateBody(importHistorySchema), (req, res)
     .insert(tickets)
     .values(
       entries.map((e) => ({
-        userMotorcycleId: id,
+        userEquipmentId: id,
         operation: e.operation,
         status: 'done' as const,
         doneAt: e.doneAt,
-        doneKm: e.doneKm,
+        doneValue: e.doneValue,
         catalogSlug: e.catalogSlug ?? null,
         intervalSlug: e.intervalSlug ?? null,
         customIntervalId: e.customIntervalId ?? null,
@@ -275,7 +275,7 @@ router.post('/:id/history/import', validateBody(importHistorySchema), (req, res)
     if (regenerateIfDue(id, latest)) regenerated++
   }
 
-  logger.info({ userMotorcycleId: id, created: created.length, regenerated }, 'History imported')
+  logger.info({ userEquipmentId: id, created: created.length, regenerated }, 'History imported')
   res.status(201).json({ created: created.length, regenerated })
 })
 
@@ -283,46 +283,46 @@ router.get('/:id/velocity', (req, res) => {
   const id = parseId(req.params.id, res)
   if (id === null) return
 
-  const userMoto = db.select().from(userMotorcycles).where(eq(userMotorcycles.id, id)).get()
-  if (!userMoto) {
-    res.status(404).json({ error: 'User motorcycle not found' })
+  const userEquip = db.select().from(userEquipment).where(eq(userEquipment.id, id)).get()
+  if (!userEquip) {
+    res.status(404).json({ error: 'User equipment not found' })
     return
   }
 
   const entries = db
-    .select({ km: kmHistory.km, recordedAt: kmHistory.recordedAt })
-    .from(kmHistory)
-    .where(eq(kmHistory.userMotorcycleId, id))
+    .select({ value: usageHistory.value, recordedAt: usageHistory.recordedAt })
+    .from(usageHistory)
+    .where(eq(usageHistory.userEquipmentId, id))
     .all()
 
   const result = computeVelocity(entries)
   res.json(result)
 })
 
-router.patch('/:id/km', validateBody(updateKmSchema), (req, res) => {
+router.patch('/:id/value', validateBody(updateValueSchema), (req, res) => {
   const id = parseId(req.params.id, res)
   if (id === null) return
 
-  const { km } = res.locals.body as z.infer<typeof updateKmSchema>
+  const { value } = res.locals.body as z.infer<typeof updateValueSchema>
 
-  const userMoto = db.select().from(userMotorcycles).where(eq(userMotorcycles.id, id)).get()
-  if (!userMoto) {
-    res.status(404).json({ error: 'User motorcycle not found' })
+  const userEquip = db.select().from(userEquipment).where(eq(userEquipment.id, id)).get()
+  if (!userEquip) {
+    res.status(404).json({ error: 'User equipment not found' })
     return
   }
 
-  if (km <= userMoto.currentKm) {
-    logger.warn({ userMotoId: id, currentKm: userMoto.currentKm, attempted: km }, 'Km update rejected')
+  if (value <= userEquip.currentValue) {
+    logger.warn({ userMotoId: id, currentValue: userEquip.currentValue, attempted: value }, 'Value update rejected')
     res.status(422).json({
-      error: `New km (${km}) must be greater than current km (${userMoto.currentKm})`,
+      error: `New value (${value}) must be greater than current value (${userEquip.currentValue})`,
     })
     return
   }
 
-  db.update(userMotorcycles).set({ currentKm: km }).where(eq(userMotorcycles.id, id)).run()
-  db.insert(kmHistory).values({ userMotorcycleId: id, km, recordedAt: new Date() }).run()
+  db.update(userEquipment).set({ currentValue: value }).where(eq(userEquipment.id, id)).run()
+  db.insert(usageHistory).values({ userEquipmentId: id, value, recordedAt: new Date() }).run()
 
-  res.json({ id, currentKm: km })
+  res.json({ id, currentValue: value })
 })
 
 router.patch('/:id/accent-color', validateBody(setAccentColorSchema), (req, res) => {
@@ -331,20 +331,20 @@ router.patch('/:id/accent-color', validateBody(setAccentColorSchema), (req, res)
 
   const { accentColor } = res.locals.body as z.infer<typeof setAccentColorSchema>
 
-  const userMoto = db.select().from(userMotorcycles).where(eq(userMotorcycles.id, id)).get()
-  if (!userMoto) {
-    res.status(404).json({ error: 'User motorcycle not found' })
+  const userEquip = db.select().from(userEquipment).where(eq(userEquipment.id, id)).get()
+  if (!userEquip) {
+    res.status(404).json({ error: 'User equipment not found' })
     return
   }
 
-  const motorcycle = db.select().from(motorcycles).where(eq(motorcycles.id, userMoto.motorcycleId)).get()
-  if (!motorcycle?.isCustom) {
-    logger.warn({ userMotorcycleId: id }, 'Accent color rejected: motorcycle is not custom')
-    res.status(422).json({ error: 'Only custom motorcycles can have a custom accent color' })
+  const equip = db.select().from(equipment).where(eq(equipment.id, userEquip.equipmentId)).get()
+  if (!equip?.isCustom) {
+    logger.warn({ userEquipmentId: id }, 'Accent color rejected: equipment is not custom')
+    res.status(422).json({ error: 'Only custom equipment can have a custom accent color' })
     return
   }
 
-  db.update(userMotorcycles).set({ accentColor }).where(eq(userMotorcycles.id, id)).run()
+  db.update(userEquipment).set({ accentColor }).where(eq(userEquipment.id, id)).run()
 
   res.json({ id, accentColor })
 })
@@ -353,23 +353,23 @@ router.delete('/:id', (req, res) => {
   const id = parseId(req.params.id, res)
   if (id === null) return
 
-  const userMoto = db.select().from(userMotorcycles).where(eq(userMotorcycles.id, id)).get()
-  if (!userMoto) {
-    logger.warn({ userMotorcycleId: id }, 'User motorcycle not found for deletion')
-    res.status(404).json({ error: 'User motorcycle not found' })
+  const userEquip = db.select().from(userEquipment).where(eq(userEquipment.id, id)).get()
+  if (!userEquip) {
+    logger.warn({ userEquipmentId: id }, 'User equipment not found for deletion')
+    res.status(404).json({ error: 'User equipment not found' })
     return
   }
 
-  const motoTickets = db.select({ id: tickets.id }).from(tickets).where(eq(tickets.userMotorcycleId, id)).all()
-  for (const t of motoTickets) {
+  const equipTickets = db.select({ id: tickets.id }).from(tickets).where(eq(tickets.userEquipmentId, id)).all()
+  for (const t of equipTickets) {
     db.delete(ticketParts).where(eq(ticketParts.ticketId, t.id)).run()
   }
 
-  db.delete(tickets).where(eq(tickets.userMotorcycleId, id)).run()
-  db.delete(kmHistory).where(eq(kmHistory.userMotorcycleId, id)).run()
-  db.delete(userMotorcycles).where(eq(userMotorcycles.id, id)).run()
+  db.delete(tickets).where(eq(tickets.userEquipmentId, id)).run()
+  db.delete(usageHistory).where(eq(usageHistory.userEquipmentId, id)).run()
+  db.delete(userEquipment).where(eq(userEquipment.id, id)).run()
 
-  logger.info({ userMotorcycleId: id }, 'User motorcycle and associated data deleted')
+  logger.info({ userEquipmentId: id }, 'User equipment and associated data deleted')
   res.status(204).send()
 })
 
