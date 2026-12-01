@@ -44,22 +44,27 @@ export default function BoardPage() {
                 <span className={styles.motoName}>
                   {moto.brand} {moto.model}
                 </span>
-                <span className={styles.separator}>·</span>
-                {editingKm ? (
-                  <KmUpdateForm
-                    userMotoId={userMotoId}
-                    currentKm={moto.currentValue}
-                    onClose={() => setEditingKm(false)}
-                  />
-                ) : (
-                  <button
-                    type="button"
-                    className={styles.km}
-                    onClick={() => setEditingKm(true)}
-                    title={t('km_update.label')}
-                  >
-                    {t('common.km', { count: moto.currentValue })}
-                  </button>
+                {moto.unit !== 'none' && (
+                  <>
+                    <span className={styles.separator}>·</span>
+                    {editingKm ? (
+                      <KmUpdateForm
+                        userMotoId={userMotoId}
+                        currentValue={moto.currentValue}
+                        unit={moto.unit}
+                        onClose={() => setEditingKm(false)}
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        className={styles.km}
+                        onClick={() => setEditingKm(true)}
+                        title={t('km_update.label')}
+                      >
+                        {t('common.value', { count: moto.currentValue, context: moto.unit })}
+                      </button>
+                    )}
+                  </>
                 )}
               </>
             )}

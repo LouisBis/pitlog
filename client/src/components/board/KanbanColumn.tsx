@@ -92,7 +92,7 @@ export default function KanbanColumn({
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.16 }}
               >
-                <CreateTicketForm userMotoId={userMotoId} onClose={() => setShowForm(false)} />
+                <CreateTicketForm userMotoId={userMotoId} unit={unit} onClose={() => setShowForm(false)} />
               </motion.div>
             )}
           </AnimatePresence>

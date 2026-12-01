@@ -135,7 +135,7 @@ export default function TicketCard({
       </div>
 
       {editing && (
-        <TicketEditForm ticket={ticket} userMotoId={userMotoId ?? 0} forceEdit={forceEdit} onClose={closeEdit} />
+        <TicketEditForm ticket={ticket} userMotoId={userMotoId ?? 0} unit={unit} forceEdit={forceEdit} onClose={closeEdit} />
       )}
 
       {!editing && (

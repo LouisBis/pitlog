@@ -1,12 +1,13 @@
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/Button'
-import type { HistoryImportEntry } from '@/types'
+import type { HistoryImportEntry, Unit } from '@/types'
 import type { MappedRow } from '@/lib/csvHistory'
 import styles from './PreviewStep.module.css'
 
 interface Props {
   entries: HistoryImportEntry[]
   skipped: MappedRow[]
+  unit: Unit
   isPending: boolean
   isError: boolean
   onConfirm: () => void
@@ -20,7 +21,7 @@ const ROW_ERROR_KEYS: Record<NonNullable<MappedRow['error']>, string> = {
 }
 
 /** Final recap before committing the import — valid entries, skipped rows with their reason. */
-export default function PreviewStep({ entries, skipped, isPending, isError, onConfirm, onCancel }: Props) {
+export default function PreviewStep({ entries, skipped, unit, isPending, isError, onConfirm, onCancel }: Props) {
   const { t } = useTranslation()
 
   return (
@@ -32,7 +33,8 @@ export default function PreviewStep({ entries, skipped, isPending, isError, onCo
       <ul className={styles.list}>
         {entries.map((e, i) => (
           <li key={i}>
-            {e.doneAt.slice(0, 10)} — {e.operation} — {e.doneValue} km
+            {e.doneAt.slice(0, 10)} — {e.operation}
+            {unit !== 'none' && ` — ${t('history.import.preview_row_value', { count: e.doneValue, context: unit })}`}
           </li>
         ))}
       </ul>

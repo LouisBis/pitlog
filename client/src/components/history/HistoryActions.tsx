@@ -21,7 +21,7 @@ export default function HistoryActions({ moto, doneTickets, existingTickets }: P
   const filenameBase = `pitlog-historique-${moto.brand}-${moto.model}`.toLowerCase().replace(/\s+/g, '-')
 
   const handleExportCsv = () => {
-    downloadFile(buildCsvExport(doneTickets, t), `${filenameBase}.csv`, 'text/csv')
+    downloadFile(buildCsvExport(doneTickets, moto.unit, t), `${filenameBase}.csv`, 'text/csv')
     setExportMenuOpen(false)
   }
 

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TrashIcon } from '@phosphor-icons/react'
-import type { Ticket } from '@/types'
+import type { Ticket, Unit } from '@/types'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Switch } from '@/components/ui/Switch'
@@ -13,6 +13,7 @@ import styles from './TicketCard.module.css'
 interface Props {
   ticket: Ticket
   userMotoId: number
+  unit: Unit
   /** When true, the form was opened by a blocked drop to part_ordered — a hint is shown asking the user to add at least one part. */
   forceEdit: boolean
   onClose: () => void
@@ -35,7 +36,7 @@ const EMPTY_PART: PartForm = {
 }
 
 /** Inline edit form for a ticket: operation, target km, recurrence interval, and parts management. */
-export default function TicketEditForm({ ticket, userMotoId, forceEdit, onClose }: Props) {
+export default function TicketEditForm({ ticket, userMotoId, unit, forceEdit, onClose }: Props) {
   const { t } = useTranslation()
   const { form, set, handleSubmit, isPending } = useTicketForm(ticket, userMotoId, onClose)
   const [partForm, setPartForm] = useState<PartForm>(EMPTY_PART)
@@ -74,13 +75,15 @@ export default function TicketEditForm({ ticket, userMotoId, forceEdit, onClose 
         value={form.operation}
         onChange={(e) => set('operation', e.target.value)}
       />
-      <Input
-        type="number"
-        placeholder={t('ticket.edit.target_km.placeholder')}
-        value={form.targetKm}
-        onChange={(e) => set('targetKm', e.target.value)}
-        min={0}
-      />
+      {unit !== 'none' && (
+        <Input
+          type="number"
+          placeholder={t('ticket.edit.target_value.placeholder', { context: unit })}
+          value={form.targetKm}
+          onChange={(e) => set('targetKm', e.target.value)}
+          min={0}
+        />
+      )}
       <label
         className={styles.editSection}
         style={{
@@ -94,13 +97,15 @@ export default function TicketEditForm({ ticket, userMotoId, forceEdit, onClose 
       </label>
       {form.recurring && (
         <>
-          <Input
-            type="number"
-            placeholder={t('ticket.form.interval_km.placeholder')}
-            value={form.intervalKm}
-            onChange={(e) => set('intervalKm', e.target.value)}
-            min={1}
-          />
+          {unit !== 'none' && (
+            <Input
+              type="number"
+              placeholder={t('ticket.form.interval_value.placeholder', { context: unit })}
+              value={form.intervalKm}
+              onChange={(e) => set('intervalKm', e.target.value)}
+              min={1}
+            />
+          )}
           <Input
             type="number"
             placeholder={t('ticket.form.interval_days.placeholder')}

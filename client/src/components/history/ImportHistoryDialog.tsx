@@ -86,6 +86,7 @@ export default function ImportHistoryDialog({ open, onOpenChange, moto, existing
           <PreviewStep
             entries={step.entries}
             skipped={step.skipped}
+            unit={moto.unit}
             isPending={isPending}
             isError={isError}
             onConfirm={() => handleConfirm(step.entries)}
