@@ -25,7 +25,7 @@ The original plan was a single `motorcycle_intervals` table, a **pure frequency-
 ```
 motorcycle_intervals
   id                  PK
-  user_equipment_id  FK → user_motorcycles  NOT NULL
+  user_equipment_id  FK → user_equipment  NOT NULL
   interval_id         FK → intervals          NOT NULL
   custom_value           INT nullable
   custom_days         INT nullable
@@ -45,7 +45,7 @@ The two cases from the Context section ended up as two separate tables instead:
 ```
 interval_overrides
   id                  PK
-  user_equipment_id  FK → user_motorcycles  NOT NULL
+  user_equipment_id  FK → user_equipment  NOT NULL
   catalog_slug        TEXT NOT NULL
   interval_slug       TEXT NOT NULL
   custom_value           INT nullable
@@ -58,7 +58,7 @@ interval_overrides
 ```
 custom_intervals
   id              PK
-  motorcycle_id   FK → motorcycles  NOT NULL
+  equipment_id    FK → equipment  NOT NULL
   operation       TEXT NOT NULL
   interval_value     INT nullable
   interval_days   INT nullable
