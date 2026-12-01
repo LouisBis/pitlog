@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { getUrgency, getKmRemaining, getEstimatedDays } from './urgency'
+import { getUrgency, getValueRemaining, getEstimatedDays } from './urgency'
 import type { Ticket } from '@/types'
 
 function makeTicket(overrides: Partial<Ticket> = {}): Ticket {
@@ -107,25 +107,25 @@ describe('getUrgency', () => {
   })
 })
 
-describe('getKmRemaining', () => {
+describe('getValueRemaining', () => {
   it('returns null for a done ticket', () => {
-    expect(getKmRemaining(makeTicket({ status: 'done', targetValue: 5500 }), 5000)).toBeNull()
+    expect(getValueRemaining(makeTicket({ status: 'done', targetValue: 5500 }), 5000)).toBeNull()
   })
 
   it('returns null when targetKm is null', () => {
-    expect(getKmRemaining(makeTicket(), 5000)).toBeNull()
+    expect(getValueRemaining(makeTicket(), 5000)).toBeNull()
   })
 
   it('returns positive remaining km', () => {
-    expect(getKmRemaining(makeTicket({ targetValue: 5500 }), 5000)).toBe(500)
+    expect(getValueRemaining(makeTicket({ targetValue: 5500 }), 5000)).toBe(500)
   })
 
   it('returns 0 when exactly at target', () => {
-    expect(getKmRemaining(makeTicket({ targetValue: 5000 }), 5000)).toBe(0)
+    expect(getValueRemaining(makeTicket({ targetValue: 5000 }), 5000)).toBe(0)
   })
 
   it('returns negative value when overdue', () => {
-    expect(getKmRemaining(makeTicket({ targetValue: 4800 }), 5000)).toBe(-200)
+    expect(getValueRemaining(makeTicket({ targetValue: 4800 }), 5000)).toBe(-200)
   })
 })
 

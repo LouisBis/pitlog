@@ -11,7 +11,7 @@ import {
 } from '@dnd-kit/core'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { TICKET_STATUSES, type Ticket, type TicketPart, type TicketStatus } from '@/types'
+import { TICKET_STATUSES, type Ticket, type TicketPart, type TicketStatus, type Unit } from '@/types'
 import { useTickets, usePatchTicketStatus, useImportIntervals } from '@/queries/useTickets'
 import { Button } from '@/components/ui/Button'
 import KanbanColumn from './KanbanColumn'
@@ -21,10 +21,12 @@ import styles from './KanbanBoard.module.css'
 
 interface Props {
   userMotoId: number
-  /** Current odometer reading, forwarded to each ticket for urgency computation. */
-  currentKm: number
-  /** km/day velocity estimate — null when not enough history exists. */
-  kmPerDay: number | null
+  /** Current value reading, forwarded to each ticket for urgency computation. */
+  currentValue: number
+  /** value/day velocity estimate — null when not enough history exists. */
+  valuePerDay: number | null
+  /** Equipment unit — drives which urgency label (km/hours/none) is shown. */
+  unit: Unit
   /** True for manually-entered motos: hides the catalogue import button. */
   isCustom: boolean
 }
@@ -38,7 +40,7 @@ const ALLOWED_TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {
 }
 
 /** Full kanban board with drag-and-drop, optimistic status updates, and empty-state import. */
-export default function KanbanBoard({ userMotoId, currentKm, kmPerDay, isCustom }: Props) {
+export default function KanbanBoard({ userMotoId, currentValue, valuePerDay, unit, isCustom }: Props) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [activeTicket, setActiveTicket] = useState<Ticket | null>(null)
@@ -127,8 +129,9 @@ export default function KanbanBoard({ userMotoId, currentKm, kmPerDay, isCustom 
               key={status}
               status={status}
               tickets={byStatus[status]}
-              currentKm={currentKm}
-              kmPerDay={kmPerDay}
+              currentValue={currentValue}
+              valuePerDay={valuePerDay}
+              unit={unit}
               userMotoId={userMotoId}
               forceEditId={forceEditId}
               onForceEditDone={() => setForceEditId(null)}
@@ -137,7 +140,15 @@ export default function KanbanBoard({ userMotoId, currentKm, kmPerDay, isCustom 
           ))}
         </div>
         <DragOverlay dropAnimation={null}>
-          {activeTicket && <TicketCard ticket={activeTicket} currentKm={currentKm} kmPerDay={kmPerDay} overlay />}
+          {activeTicket && (
+            <TicketCard
+              ticket={activeTicket}
+              currentValue={currentValue}
+              valuePerDay={valuePerDay}
+              unit={unit}
+              overlay
+            />
+          )}
         </DragOverlay>
       </DndContext>
     </div>

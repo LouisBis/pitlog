@@ -9,24 +9,24 @@ interface Props {
   ticket: Ticket
   parts: TicketPart[]
   urgency: Urgency
-  kmLabel: string | null
+  valueLabel: string | null
   daysLabel: string | null
-  doneAtKmLabel: string
+  doneAtValueLabel: string
 }
 
 /** Read-mode body of a ticket card: urgency badges, torque panel, parts list, and photo. */
-export default function TicketCardBody({ ticket, parts, urgency, kmLabel, daysLabel, doneAtKmLabel }: Props) {
+export default function TicketCardBody({ ticket, parts, urgency, valueLabel, daysLabel, doneAtValueLabel }: Props) {
   return (
     <>
       {ticket.status === 'done' && ticket.doneValue !== null ? (
         <div className={styles.badges}>
-          <Badge variant="done">{doneAtKmLabel}</Badge>
+          <Badge variant="done">{doneAtValueLabel}</Badge>
           <TicketPhotoUpload ticket={ticket} />
         </div>
       ) : (
-        (kmLabel || daysLabel) && (
+        (valueLabel || daysLabel) && (
           <div className={styles.badges}>
-            {kmLabel && <Badge variant={urgency}>{kmLabel}</Badge>}
+            {valueLabel && <Badge variant={urgency}>{valueLabel}</Badge>}
             {daysLabel && <Badge variant="neutral">{daysLabel}</Badge>}
           </div>
         )

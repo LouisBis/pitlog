@@ -151,12 +151,15 @@
       "delete": "Supprimer la pièce"
     },
     "urgency": {
-      "overdue": "Dépassé de {{count, number}} km",
-      "remaining": "{{count, number}} km restants",
+      "overdue_km": "Dépassé de {{count, number}} km",
+      "overdue_hours": "Dépassé de {{count, number}} heures",
+      "remaining_km": "{{count, number}} km restants",
+      "remaining_hours": "{{count, number}} heures restantes",
       "estimated_days": "~{{count}} j"
     },
     "done": {
-      "at_km": "Fait à {{count, number}} km"
+      "at_value_km": "Fait à {{count, number}} km",
+      "at_value_hours": "Fait à {{count, number}} heures"
     },
     "photo": {
       "view_alt": "Photo du ticket",

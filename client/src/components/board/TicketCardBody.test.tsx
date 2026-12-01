@@ -34,9 +34,9 @@ describe('TicketCardBody', () => {
         ticket={doneTicket}
         parts={[]}
         urgency="ok"
-        kmLabel={null}
+        valueLabel={null}
         daysLabel={null}
-        doneAtKmLabel="Fait à 8500 km"
+        doneAtValueLabel="Fait à 8500 km"
       />,
     )
     expect(screen.getByRole('button', { name: 'Photo du ticket' })).toBeInTheDocument()

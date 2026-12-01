@@ -86,8 +86,9 @@ export default function BoardPage() {
       {moto && (
         <KanbanBoard
           userMotoId={userMotoId}
-          currentKm={moto.currentValue}
-          kmPerDay={velocity?.valuePerDay ?? null}
+          currentValue={moto.currentValue}
+          valuePerDay={velocity?.valuePerDay ?? null}
+          unit={moto.unit}
           isCustom={moto.isCustom}
         />
       )}
