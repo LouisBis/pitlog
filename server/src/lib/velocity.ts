@@ -1,18 +1,18 @@
 const MS_PER_DAY = 1000 * 60 * 60 * 24
 const VELOCITY_WINDOW_SIZE = 10
 
-export interface KmEntry {
-  km: number
+export interface UsageEntry {
+  value: number
   recordedAt: Date
 }
 
 export interface VelocityResult {
-  kmPerDay: number
+  valuePerDay: number
   dataPoints: number
   periodDays: number
 }
 
-export function computeVelocity(entries: KmEntry[], windowSize = VELOCITY_WINDOW_SIZE): VelocityResult | null {
+export function computeVelocity(entries: UsageEntry[], windowSize = VELOCITY_WINDOW_SIZE): VelocityResult | null {
   if (entries.length < 2) return null
   const sorted = [...entries].sort((a, b) => a.recordedAt.getTime() - b.recordedAt.getTime())
   const window = sorted.slice(-windowSize)
@@ -25,13 +25,13 @@ export function computeVelocity(entries: KmEntry[], windowSize = VELOCITY_WINDOW
   const periodMs = last.recordedAt.getTime() - first.recordedAt.getTime()
   const periodDays = periodMs / MS_PER_DAY
 
-  // < 1 guards against two entries minutes apart inflating kmPerDay to millions
+  // < 1 guards against two entries minutes apart inflating valuePerDay to millions
   if (periodDays < 1) return null
 
-  const kmPerDay = (last.km - first.km) / periodDays
+  const valuePerDay = (last.value - first.value) / periodDays
 
   return {
-    kmPerDay: Math.round(kmPerDay * 100) / 100,
+    valuePerDay: Math.round(valuePerDay * 100) / 100,
     dataPoints: window.length,
     periodDays: Math.round(periodDays * 10) / 10,
   }

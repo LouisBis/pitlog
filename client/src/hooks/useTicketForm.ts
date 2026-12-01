@@ -15,9 +15,9 @@ interface FormState {
 function fromTicket(ticket: Ticket): FormState {
   return {
     operation: ticket.operation,
-    targetKm: ticket.targetKm?.toString() ?? '',
-    recurring: ticket.customKm != null || ticket.customDays != null,
-    intervalKm: ticket.customKm?.toString() ?? '',
+    targetKm: ticket.targetValue?.toString() ?? '',
+    recurring: ticket.customValue != null || ticket.customDays != null,
+    intervalKm: ticket.customValue?.toString() ?? '',
     intervalDays: ticket.customDays?.toString() ?? '',
   }
 }
@@ -43,7 +43,7 @@ export function useTicketForm(ticket: Ticket, userMotoId: number, onClose: () =>
         {
           id: ticket.id,
           operation: operationName,
-          customKm: form.intervalKm ? Number(form.intervalKm) : null,
+          customValue: form.intervalKm ? Number(form.intervalKm) : null,
           customDays: form.intervalDays ? Number(form.intervalDays) : null,
         },
         {
@@ -63,7 +63,7 @@ export function useTicketForm(ticket: Ticket, userMotoId: number, onClose: () =>
     e.preventDefault()
 
     const operationChanged = form.operation.trim() !== ticket.operation
-    const targetKmChanged = (form.targetKm ? Number(form.targetKm) : null) !== ticket.targetKm
+    const targetKmChanged = (form.targetKm ? Number(form.targetKm) : null) !== ticket.targetValue
 
     if (operationChanged || targetKmChanged) {
       updateTicket(
@@ -71,7 +71,7 @@ export function useTicketForm(ticket: Ticket, userMotoId: number, onClose: () =>
           id: ticket.id,
           ...(operationChanged && { operation: form.operation.trim() }),
           ...(targetKmChanged && {
-            targetKm: form.targetKm ? Number(form.targetKm) : null,
+            targetValue: form.targetKm ? Number(form.targetKm) : null,
           }),
         },
         {

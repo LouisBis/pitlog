@@ -46,38 +46,45 @@ export interface CatalogSummary {
   year_end: number | null
 }
 
-export interface AddMotorcyclePayload {
+export type EquipmentType = 'motorcycle' | 'tractor' | 'bike' | 'other'
+export type Unit = 'km' | 'hours' | 'none'
+
+export interface AddEquipmentPayload {
   brand: string
   model: string
-  year: number
-  currentKm: number
+  year?: number
+  equipmentType: EquipmentType
+  unit?: Unit
+  currentValue?: number
 }
 
 export const TICKET_STATUSES = ['todo', 'part_ordered', 'in_progress', 'done'] as const
 export type TicketStatus = (typeof TICKET_STATUSES)[number]
 
-/** Motorcycle owned by the user, joined with catalogue data for display. */
-/** Swatch key for a custom motorcycle's accent color. Catalog motorcycles use a fixed brand lookup instead. */
+/** Equipment owned by the user, joined with catalogue data for display. */
+/** Swatch key for a custom equipment's accent color. Catalog motorcycles use a fixed brand lookup instead. */
 export type AccentSwatch = 'red' | 'blue' | 'green' | 'lime' | 'teal' | 'purple' | 'orange' | 'pink'
 
-export interface UserMotorcycle {
+export interface UserEquipment {
   id: number
-  currentKm: number
+  currentValue: number
+  unit: Unit
   acquiredAt: string
-  motorcycleId: number
+  equipmentId: number
   brand: string
   model: string
-  year: number
+  year: number | null
+  equipmentType: EquipmentType
   isCustom: boolean
   catalogSlug: string | null
-  /** User-chosen swatch key, custom motorcycles only. Null = default brass accent. */
+  /** User-chosen swatch key, non-catalog equipment only. Null = default brass accent. */
   accentColor: AccentSwatch | null
 }
 
 /** Maintenance ticket on the kanban board. */
 export interface Ticket {
   id: number
-  userMotorcycleId: number
+  userEquipmentId: number
   /** Set for catalog motorcycle tickets. Paired with intervalSlug. */
   catalogSlug: string | null
   /** Slug of the catalog interval this ticket tracks. */
@@ -86,40 +93,40 @@ export interface Ticket {
   customIntervalId: number | null
   operation: string
   status: TicketStatus
-  /** Odometer value at which the operation is due. */
-  targetKm: number | null
+  /** Odometer/hour value at which the operation is due. */
+  targetValue: number | null
   targetDate: string | null
-  doneKm: number | null
+  doneValue: number | null
   doneAt: string | null
-  /** User-overridden recurrence in km (supersedes catalogue interval). */
-  customKm: number | null
+  /** User-overridden recurrence in value units (supersedes catalogue interval). */
+  customValue: number | null
   /** User-overridden recurrence in days (supersedes catalogue interval). */
   customDays: number | null
   /** Base64 data URI of the photo attached to a done ticket, or null. */
   photoBase64: string | null
 }
 
-/** Predictive velocity derived from the user's odometer history. */
+/** Predictive velocity derived from the user's usage history. */
 export interface VelocityResult {
-  /** Average km ridden per day over the sliding window. */
-  kmPerDay: number
-  /** Number of odometer readings used in this computation (max 10). */
+  /** Average value (km/hours) accrued per day over the sliding window. */
+  valuePerDay: number
+  /** Number of usage readings used in this computation (max 10). */
   dataPoints: number
   /** Calendar days spanned by the sliding window. */
   periodDays: number
 }
 
 export interface CreateTicketPayload {
-  userMotorcycleId: number
+  userEquipmentId: number
   operation: string
   catalogSlug?: string
   intervalSlug?: string
-  targetKm?: number
+  targetValue?: number
   targetDate?: string
 }
 
 export interface UpdateTicketIntervalPayload {
-  customKm?: number | null
+  customValue?: number | null
   customDays?: number | null
   operation?: string
 }
@@ -146,7 +153,7 @@ export interface CreatePartPayload {
 export interface HistoryImportEntry {
   operation: string
   doneAt: string
-  doneKm: number
+  doneValue: number
   catalogSlug?: string
   intervalSlug?: string
   customIntervalId?: number

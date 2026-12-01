@@ -1,11 +1,11 @@
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
-import { motorcycles } from './motorcycles.js'
+import { equipment } from './equipment.js'
 
-/** Maintenance intervals for custom (user-defined) motorcycles. Catalog motorcycles use JSON files. */
+/** Maintenance intervals for custom (user-defined) equipment. Catalog motorcycles use JSON files. */
 export const customIntervals = sqliteTable('custom_intervals', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  motorcycleId: integer('motorcycle_id').notNull().references(() => motorcycles.id),
+  equipmentId: integer('equipment_id').notNull().references(() => equipment.id),
   operation: text('operation').notNull(),
-  intervalKm: integer('interval_km'),
+  intervalValue: integer('interval_value'),
   intervalDays: integer('interval_days'),
 })

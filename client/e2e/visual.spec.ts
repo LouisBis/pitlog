@@ -7,28 +7,28 @@ import { test, takeSnapshot } from '@chromatic-com/playwright'
 // never sees the API calls and networkidle works correctly.
 
 const MOTO = [
-  { id: 1, currentKm: 15200, acquiredAt: '2021-03-15T00:00:00.000Z',
-    motorcycleId: 1, brand: 'Suzuki', model: 'GSF 600 Bandit', year: 1997,
-    isCustom: false, catalogSlug: 'suzuki-gsf600-bandit-1995-1999' },
+  { id: 1, currentValue: 15200, unit: 'km', acquiredAt: '2021-03-15T00:00:00.000Z',
+    equipmentId: 1, brand: 'Suzuki', model: 'GSF 600 Bandit', year: 1997,
+    equipmentType: 'motorcycle', isCustom: false, catalogSlug: 'suzuki-gsf600-bandit-1995-1999' },
 ]
 
 const TICKETS = [
-  { id: 1, userMotorcycleId: 1, catalogSlug: 'suzuki-gsf600-bandit-1995-1999',
+  { id: 1, userEquipmentId: 1, catalogSlug: 'suzuki-gsf600-bandit-1995-1999',
     intervalSlug: 'oil-change', customIntervalId: null, operation: 'Vidange moteur',
-    status: 'todo', targetKm: 15000, targetDate: null, doneKm: null, doneAt: null,
-    customKm: null, customDays: null },
-  { id: 2, userMotorcycleId: 1, catalogSlug: 'suzuki-gsf600-bandit-1995-1999',
+    status: 'todo', targetValue: 15000, targetDate: null, doneValue: null, doneAt: null,
+    customValue: null, customDays: null },
+  { id: 2, userEquipmentId: 1, catalogSlug: 'suzuki-gsf600-bandit-1995-1999',
     intervalSlug: 'air-filter-inspection', customIntervalId: null, operation: 'Filtre à air',
-    status: 'todo', targetKm: 15350, targetDate: null, doneKm: null, doneAt: null,
-    customKm: null, customDays: null },
-  { id: 3, userMotorcycleId: 1, catalogSlug: 'suzuki-gsf600-bandit-1995-1999',
+    status: 'todo', targetValue: 15350, targetDate: null, doneValue: null, doneAt: null,
+    customValue: null, customDays: null },
+  { id: 3, userEquipmentId: 1, catalogSlug: 'suzuki-gsf600-bandit-1995-1999',
     intervalSlug: 'spark-plugs-replacement', customIntervalId: null, operation: 'Bougies',
-    status: 'in_progress', targetKm: 15650, targetDate: null, doneKm: null, doneAt: null,
-    customKm: null, customDays: null },
-  { id: 4, userMotorcycleId: 1, catalogSlug: 'suzuki-gsf600-bandit-1995-1999',
+    status: 'in_progress', targetValue: 15650, targetDate: null, doneValue: null, doneAt: null,
+    customValue: null, customDays: null },
+  { id: 4, userEquipmentId: 1, catalogSlug: 'suzuki-gsf600-bandit-1995-1999',
     intervalSlug: 'brake-fluid-replacement', customIntervalId: null, operation: 'Liquide de frein',
-    status: 'done', targetKm: 14000, targetDate: null, doneKm: 14050, doneAt: '2025-11-20T00:00:00.000Z',
-    customKm: null, customDays: null },
+    status: 'done', targetValue: 14000, targetDate: null, doneValue: 14050, doneAt: '2025-11-20T00:00:00.000Z',
+    customValue: null, customDays: null },
 ]
 
 const CATALOG_ENTRY = {
@@ -58,7 +58,7 @@ const CATALOG_SUMMARIES = [
     year_start: CATALOG_ENTRY.year_start, year_end: CATALOG_ENTRY.year_end },
 ]
 
-const VELOCITY = { kmPerDay: 6.99, dataPoints: 4, periodDays: 458.5 }
+const VELOCITY = { valuePerDay: 6.99, dataPoints: 4, periodDays: 458.5 }
 
 type FetchMocks = { moto: string; tickets: string; catalogEntry: string; catalogSummaries: string; velocity: string }
 
@@ -67,8 +67,8 @@ function mockFetch(mocks: FetchMocks) {
   window.fetch = (input, init) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     const json = (data: string) => Promise.resolve(new Response(data, { status: 200, headers: { 'Content-Type': 'application/json' } }))
-    if (url.includes('/api/v1/user-motorcycles/') && url.includes('/velocity')) return json(mocks.velocity)
-    if (url.includes('/api/v1/user-motorcycles')) return json(mocks.moto)
+    if (url.includes('/api/v1/user-equipment/') && url.includes('/velocity')) return json(mocks.velocity)
+    if (url.includes('/api/v1/user-equipment')) return json(mocks.moto)
     if (url.includes('/api/v1/tickets')) return json(mocks.tickets)
     if (url.includes('/api/v1/catalog/suzuki-gsf600-bandit-1995-1999')) return json(mocks.catalogEntry)
     if (url.includes('/api/v1/catalog')) return json(mocks.catalogSummaries)
@@ -122,7 +122,7 @@ test('Reference', async ({ page }, testInfo) => {
   })
   await page.goto('/pitlog/board/1/reference')
   await page.waitForLoadState('networkidle')
-  // useCatalogEntry depends on moto?.catalogSlug which loads after useUserMotorcycles —
+  // useCatalogEntry depends on moto?.catalogSlug which loads after useUserEquipment —
   // two sequential async rounds means networkidle fires before the second render completes.
   // Wait for <details> (CategorySection) which only appears once the catalog entry is loaded.
   await page.waitForSelector('details', { state: 'visible', timeout: 10000 })

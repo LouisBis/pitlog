@@ -1,30 +1,34 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useUpdateKm } from '@/queries/useUserMotorcycles'
+import { useUpdateValue } from '@/queries/useUserEquipment'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
+import type { Unit } from '@/types'
 import styles from './KmUpdateForm.module.css'
 
 interface Props {
   userMotoId: number
-  currentKm: number
+  currentValue: number
+  /** Drives the unit-aware placeholder (km/heures). Never rendered for unit "none". */
+  unit: Unit
   onClose: () => void
 }
 
-export default function KmUpdateForm({ userMotoId, currentKm, onClose }: Props) {
+/** Inline form to record a new odometer/hour-meter reading. Not rendered for unit "none" equipment. */
+export default function KmUpdateForm({ userMotoId, currentValue, unit, onClose }: Props) {
   const { t } = useTranslation()
   const [value, setValue] = useState('')
   const [error, setError] = useState(false)
-  const { mutate: updateKm, isPending, isError: isServerError } = useUpdateKm(userMotoId)
+  const { mutate: updateValue, isPending, isError: isServerError } = useUpdateValue(userMotoId)
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    const km = Number(value)
-    if (!km || km <= currentKm) {
+    const newValue = Number(value)
+    if (!newValue || newValue <= currentValue) {
       setError(true)
       return
     }
-    updateKm(km, { onSuccess: onClose })
+    updateValue(newValue, { onSuccess: onClose })
   }
 
   return (
@@ -33,13 +37,13 @@ export default function KmUpdateForm({ userMotoId, currentKm, onClose }: Props) 
         type="number"
         size="sm"
         error={error}
-        placeholder={t('km_update.placeholder')}
+        placeholder={t('km_update.placeholder', { context: unit })}
         value={value}
         onChange={(e) => {
           setValue(e.target.value)
           setError(false)
         }}
-        min={currentKm + 1}
+        min={currentValue + 1}
         autoFocus
       />
       <Button size="sm" type="submit" disabled={!value || isPending}>

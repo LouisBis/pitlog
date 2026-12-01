@@ -16,7 +16,7 @@ Two options were considered:
 
 ## Decision
 
-Use **Option B**. The `Generic / Standard` catalogue entry is inserted by the seed script alongside real models. The `POST /user-motorcycles` route detects `is_custom = true` and calls `findGenericIntervals()` instead of the motorcycle's own catalogue intervals.
+Use **Option B**. The `Generic / Standard` catalogue entry is inserted by the seed script alongside real models. The `POST /api/v1/user-equipment` route detects `is_custom = true` and calls `findGenericIntervals()` instead of the motorcycle's own catalogue intervals.
 
 The generic intervals are intentionally conservative (oil every 5 000 km, chain lube every 500 km, brake fluid every 2 years) — reasonable defaults for most road motorcycles.
 

@@ -9,8 +9,14 @@ const __dirname = fileURLToPath(new URL('.', import.meta.url))
 
 const sqlite = new Database(process.env.DB_PATH ?? './data/pitlog.db')
 sqlite.pragma('journal_mode = WAL')
-sqlite.pragma('foreign_keys = ON')
 
 export const db = drizzle(sqlite, { schema })
 
+// `migrate()` runs every pending migration inside one transaction, and SQLite silently
+// no-ops any `PRAGMA foreign_keys` toggle issued mid-transaction — so a rebuild migration's
+// own `PRAGMA foreign_keys=OFF` has no effect. better-sqlite3 enables foreign_keys by
+// default, so it must be turned off here, before migrate() opens that transaction, and
+// back on only once the migration has committed.
+sqlite.pragma('foreign_keys = OFF')
 migrate(db, { migrationsFolder: resolve(__dirname, 'migrations') })
+sqlite.pragma('foreign_keys = ON')

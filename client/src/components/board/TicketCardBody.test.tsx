@@ -7,17 +7,17 @@ import type { Ticket } from '@/types'
 
 const doneTicket: Ticket = {
   id: 1,
-  userMotorcycleId: 1,
+  userEquipmentId: 1,
   catalogSlug: null,
   intervalSlug: null,
   customIntervalId: null,
   operation: 'Oil change',
   status: 'done',
-  targetKm: null,
+  targetValue: null,
   targetDate: null,
-  doneKm: 8500,
+  doneValue: 8500,
   doneAt: '2026-08-01T00:00:00.000Z',
-  customKm: null,
+  customValue: null,
   customDays: null,
   photoBase64: 'data:image/jpeg;base64,AAAA',
 }
@@ -34,9 +34,9 @@ describe('TicketCardBody', () => {
         ticket={doneTicket}
         parts={[]}
         urgency="ok"
-        kmLabel={null}
+        valueLabel={null}
         daysLabel={null}
-        doneAtKmLabel="Fait à 8500 km"
+        doneAtValueLabel="Fait à 8500 km"
       />,
     )
     expect(screen.getByRole('button', { name: 'Photo du ticket' })).toBeInTheDocument()

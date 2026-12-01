@@ -5,7 +5,7 @@ import { useCatalogEntry } from '@/queries/useCatalog'
 import { useImportHistory } from '@/queries/useHistoryImport'
 import { getOperationLabel } from '@/lib/catalogI18n'
 import type { MappedRow, IntervalCandidate } from '@/lib/csvHistory'
-import type { HistoryImportEntry, Ticket, UserMotorcycle } from '@/types'
+import type { HistoryImportEntry, Ticket, UserEquipment } from '@/types'
 import UploadStep from './UploadStep'
 import MappingStep from './MappingStep'
 import MatchingStep from './MatchingStep'
@@ -15,7 +15,7 @@ import styles from './ImportHistoryDialog.module.css'
 interface Props {
   open: boolean
   onOpenChange: (open: boolean) => void
-  moto: UserMotorcycle
+  moto: UserEquipment
   existingTickets: Ticket[]
 }
 
@@ -86,6 +86,7 @@ export default function ImportHistoryDialog({ open, onOpenChange, moto, existing
           <PreviewStep
             entries={step.entries}
             skipped={step.skipped}
+            unit={moto.unit}
             isPending={isPending}
             isError={isError}
             onConfirm={() => handleConfirm(step.entries)}

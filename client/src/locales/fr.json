@@ -3,7 +3,9 @@
     "loading": "Chargement…",
     "error.loading": "Erreur de chargement.",
     "error.server": "Erreur de connexion au serveur",
-    "km": "{{count, number}} km"
+    "km": "{{count, number}} km",
+    "value_km": "{{count, number}} km",
+    "value_hours": "{{count, number}} heures"
   },
   "nav": {
     "back_to_garage": "← Mes motos",
@@ -30,6 +32,8 @@
       "matching_none": "Aucun — ponctuel",
       "preview_title": "Aperçu avant import",
       "preview_summary": "{{valid, number}} lignes seront importées, {{invalid, number}} ignorées",
+      "preview_row_value_km": "{{count, number}} km",
+      "preview_row_value_hours": "{{count, number}} heures",
       "row_error_invalid_date": "Date illisible",
       "row_error_invalid_km": "Kilométrage invalide",
       "row_error_missing_operation": "Opération manquante",
@@ -40,7 +44,10 @@
     "export": {
       "action": "Exporter",
       "csv": "Exporter en CSV",
-      "json": "Exporter en JSON"
+      "json": "Exporter en JSON",
+      "column_value_km": "km",
+      "column_value_hours": "heures",
+      "column_value_none": "valeur"
     }
   },
   "home": {
@@ -48,13 +55,13 @@
     "tagline2": "Anticipe. Entretiens. Contrôle."
   },
   "garage": {
-    "title": "Mes motos",
+    "title": "Mon garage",
     "subtitle": "Sélectionne une moto pour accéder à son tableau de bord.",
     "tagline": "Journal de bord de tes révisions",
     "empty": "Aucune moto enregistrée.",
     "empty_state": {
       "title": "Ton garage est vide",
-      "subtitle": "Ajoute ta première moto pour commencer à suivre tes entretiens"
+      "subtitle": "Ajoute ton premier équipement pour commencer à suivre tes entretiens"
     },
     "add": "Ajouter une moto",
     "delete": "Supprimer cette moto",
@@ -82,7 +89,22 @@
     "current_km": "Kilométrage actuel",
     "submit": "Ajouter",
     "cancel": "Annuler",
-    "error": "Erreur lors de l'ajout de la moto."
+    "error": "Erreur lors de l'ajout de la moto.",
+    "type": {
+      "motorcycle": "Moto",
+      "tractor": "Tracteur",
+      "bike": "Vélo",
+      "other": "Autre"
+    },
+    "unit": {
+      "km": "Kilomètres",
+      "hours": "Heures",
+      "none": "Aucune mesure"
+    },
+    "current_value": {
+      "km": "Compteur actuel (km)",
+      "hours": "Heures moteur actuelles"
+    }
   },
   "board": {
     "part_ordered_hint": "Ajoute au moins une pièce avant de passer en commande",
@@ -106,9 +128,11 @@
     },
     "form": {
       "operation.placeholder": "Opération (ex. : vidange)",
-      "target_km.placeholder": "Km cible (optionnel)",
+      "target_value.placeholder_km": "Km cible (optionnel)",
+      "target_value.placeholder_hours": "Heures cible (optionnel)",
       "recurrence": "Récurrent",
-      "interval_km.placeholder": "Tous les X km (optionnel)",
+      "interval_value.placeholder_km": "Tous les X km (optionnel)",
+      "interval_value.placeholder_hours": "Toutes les X heures (optionnel)",
       "interval_days.placeholder": "Tous les X jours (optionnel)"
     },
     "interval": {
@@ -119,7 +143,8 @@
     "edit": {
       "title": "Modifier le ticket",
       "operation.placeholder": "Opération",
-      "target_km.placeholder": "Km cible (optionnel)",
+      "target_value.placeholder_km": "Km cible (optionnel)",
+      "target_value.placeholder_hours": "Heures cible (optionnel)",
       "save": "Enregistrer",
       "cancel": "Annuler",
       "delete": "Supprimer"
@@ -136,12 +161,16 @@
       "delete": "Supprimer la pièce"
     },
     "urgency": {
-      "overdue": "Dépassé de {{count, number}} km",
-      "remaining": "{{count, number}} km restants",
+      "overdue_km": "Dépassé de {{count, number}} km",
+      "overdue_hours": "Dépassé de {{count, number}} heures",
+      "remaining_km": "{{count, number}} km restants",
+      "remaining_hours": "{{count, number}} heures restantes",
       "estimated_days": "~{{count}} j"
     },
     "done": {
-      "at_km": "Fait à {{count, number}} km"
+      "at_value_km": "Fait à {{count, number}} km",
+      "at_value_hours": "Fait à {{count, number}} heures",
+      "at_value_none": "Fait"
     },
     "photo": {
       "view_alt": "Photo du ticket",
@@ -155,7 +184,8 @@
   },
   "km_update": {
     "label": "Mettre à jour le compteur",
-    "placeholder": "Nouveau km",
+    "placeholder_km": "Nouveau km",
+    "placeholder_hours": "Nouvelles heures",
     "confirm": "Confirmer",
     "cancel": "Annuler",
     "error.lower": "La valeur doit être supérieure au compteur actuel"

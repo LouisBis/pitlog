@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useUserMotorcycles, useVelocity } from '@/queries/useUserMotorcycles'
+import { useUserEquipment, useVelocity } from '@/queries/useUserEquipment'
 import KanbanBoard from '@/components/board/KanbanBoard'
 import KmUpdateForm from '@/components/board/KmUpdateForm'
 import { getAccentStyle } from '@/lib/accentColors'
@@ -15,7 +15,7 @@ export default function BoardPage() {
   const isValidId = Number.isInteger(userMotoId) && userMotoId > 0
   const [editingKm, setEditingKm] = useState(false)
 
-  const { data: motos, isError } = useUserMotorcycles()
+  const { data: motos, isError } = useUserEquipment()
   const moto = motos?.find((m) => m.id === userMotoId)
   const { data: velocity } = useVelocity(userMotoId)
 
@@ -44,22 +44,27 @@ export default function BoardPage() {
                 <span className={styles.motoName}>
                   {moto.brand} {moto.model}
                 </span>
-                <span className={styles.separator}>·</span>
-                {editingKm ? (
-                  <KmUpdateForm
-                    userMotoId={userMotoId}
-                    currentKm={moto.currentKm}
-                    onClose={() => setEditingKm(false)}
-                  />
-                ) : (
-                  <button
-                    type="button"
-                    className={styles.km}
-                    onClick={() => setEditingKm(true)}
-                    title={t('km_update.label')}
-                  >
-                    {t('common.km', { count: moto.currentKm })}
-                  </button>
+                {moto.unit !== 'none' && (
+                  <>
+                    <span className={styles.separator}>·</span>
+                    {editingKm ? (
+                      <KmUpdateForm
+                        userMotoId={userMotoId}
+                        currentValue={moto.currentValue}
+                        unit={moto.unit}
+                        onClose={() => setEditingKm(false)}
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        className={styles.km}
+                        onClick={() => setEditingKm(true)}
+                        title={t('km_update.label')}
+                      >
+                        {t('common.value', { count: moto.currentValue, context: moto.unit })}
+                      </button>
+                    )}
+                  </>
                 )}
               </>
             )}
@@ -86,8 +91,9 @@ export default function BoardPage() {
       {moto && (
         <KanbanBoard
           userMotoId={userMotoId}
-          currentKm={moto.currentKm}
-          kmPerDay={velocity?.kmPerDay ?? null}
+          currentValue={moto.currentValue}
+          valuePerDay={velocity?.valuePerDay ?? null}
+          unit={moto.unit}
           isCustom={moto.isCustom}
         />
       )}

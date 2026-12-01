@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react'
 import { useDraggable } from '@dnd-kit/core'
 import { useTranslation } from 'react-i18next'
 import { PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react'
-import type { Ticket } from '@/types'
-import { getUrgency, getKmRemaining, getEstimatedDays } from '@/lib/urgency'
+import type { Ticket, Unit } from '@/types'
+import { getUrgency, getValueRemaining, getEstimatedDays } from '@/lib/urgency'
 import { getOperationLabel } from '@/lib/catalogI18n'
 import { useDeleteTicket } from '@/queries/useTickets'
 import { useTicketParts } from '@/queries/useTicketParts'
@@ -13,8 +13,9 @@ import styles from './TicketCard.module.css'
 
 interface Props {
   ticket: Ticket
-  currentKm: number
-  kmPerDay: number | null
+  currentValue: number
+  valuePerDay: number | null
+  unit: Unit
   /** Required in all contexts except DragOverlay, where mutations are disabled. */
   userMotoId?: number
   /** True when rendered inside DragOverlay — disables drag handle and mutations. */
@@ -27,8 +28,9 @@ interface Props {
 /** Displays a ticket in read mode with urgency badges and parts list. Switches to edit mode inline. */
 export default function TicketCard({
   ticket,
-  currentKm,
-  kmPerDay,
+  currentValue,
+  valuePerDay,
+  unit,
   userMotoId,
   overlay = false,
   forceEdit = false,
@@ -51,20 +53,23 @@ export default function TicketCard({
   })
 
   // --- Urgency computation ---
-  const urgency = useMemo(() => getUrgency(ticket, currentKm, kmPerDay), [ticket, currentKm, kmPerDay])
-  const remaining = useMemo(() => getKmRemaining(ticket, currentKm), [ticket, currentKm])
+  const urgency = useMemo(
+    () => getUrgency(ticket, currentValue, valuePerDay),
+    [ticket, currentValue, valuePerDay],
+  )
+  const remaining = useMemo(() => getValueRemaining(ticket, currentValue), [ticket, currentValue])
   const estimatedDays = useMemo(
-    () => (kmPerDay ? getEstimatedDays(ticket, currentKm, kmPerDay) : null),
-    [ticket, currentKm, kmPerDay],
+    () => (valuePerDay ? getEstimatedDays(ticket, currentValue, valuePerDay) : null),
+    [ticket, currentValue, valuePerDay],
   )
 
   // --- Label formatting ---
-  const kmLabel =
-    remaining === null
+  const valueLabel =
+    remaining === null || unit === 'none'
       ? null
       : remaining <= 0
-        ? t('ticket.urgency.overdue', { count: Math.abs(remaining) })
-        : t('ticket.urgency.remaining', { count: remaining })
+        ? t('ticket.urgency.overdue', { count: Math.abs(remaining), context: unit })
+        : t('ticket.urgency.remaining', { count: remaining, context: unit })
   const daysLabel = estimatedDays !== null ? t('ticket.urgency.estimated_days', { count: estimatedDays }) : null
 
   const className = [
@@ -130,7 +135,7 @@ export default function TicketCard({
       </div>
 
       {editing && (
-        <TicketEditForm ticket={ticket} userMotoId={userMotoId ?? 0} forceEdit={forceEdit} onClose={closeEdit} />
+        <TicketEditForm ticket={ticket} userMotoId={userMotoId ?? 0} unit={unit} forceEdit={forceEdit} onClose={closeEdit} />
       )}
 
       {!editing && (
@@ -138,9 +143,9 @@ export default function TicketCard({
           ticket={ticket}
           parts={parts}
           urgency={urgency}
-          kmLabel={kmLabel}
+          valueLabel={valueLabel}
           daysLabel={daysLabel}
-          doneAtKmLabel={t('ticket.done.at_km', { count: ticket.doneKm ?? 0 })}
+          doneAtValueLabel={t('ticket.done.at_value', { count: ticket.doneValue ?? 0, context: unit })}
         />
       )}
     </div>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useDroppable } from '@dnd-kit/core'
 import { useTranslation } from 'react-i18next'
-import type { Ticket, TicketStatus } from '@/types'
+import type { Ticket, TicketStatus, Unit } from '@/types'
 import TicketCard from './TicketCard'
 import CreateTicketForm from './CreateTicketForm'
 import styles from './KanbanColumn.module.css'
@@ -10,8 +10,9 @@ import styles from './KanbanColumn.module.css'
 interface Props {
   status: TicketStatus
   tickets: Ticket[]
-  currentKm: number
-  kmPerDay: number | null
+  currentValue: number
+  valuePerDay: number | null
+  unit: Unit
   userMotoId: number
   /** When set, the matching ticket opens in edit mode immediately (e.g. after a blocked drop to part_ordered). */
   forceEditId: number | null
@@ -31,8 +32,9 @@ const cardVariants = {
 export default function KanbanColumn({
   status,
   tickets,
-  currentKm,
-  kmPerDay,
+  currentValue,
+  valuePerDay,
+  unit,
   userMotoId,
   forceEditId,
   onForceEditDone,
@@ -67,8 +69,9 @@ export default function KanbanColumn({
             >
               <TicketCard
                 ticket={ticket}
-                currentKm={currentKm}
-                kmPerDay={kmPerDay}
+                currentValue={currentValue}
+                valuePerDay={valuePerDay}
+                unit={unit}
                 userMotoId={userMotoId}
                 forceEdit={forceEditId === ticket.id}
                 onForceEditDone={onForceEditDone}
@@ -89,7 +92,7 @@ export default function KanbanColumn({
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.16 }}
               >
-                <CreateTicketForm userMotoId={userMotoId} onClose={() => setShowForm(false)} />
+                <CreateTicketForm userMotoId={userMotoId} unit={unit} onClose={() => setShowForm(false)} />
               </motion.div>
             )}
           </AnimatePresence>

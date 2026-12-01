@@ -4,14 +4,16 @@ import { useCreateTicket, usePatchTicketInterval } from '@/queries/useTickets'
 import { Button } from '@/components/ui/Button'
 import { Switch } from '@/components/ui/Switch'
 import { Input } from '@/components/ui/Input'
+import type { Unit } from '@/types'
 import styles from './CreateTicketForm.module.css'
 
 interface Props {
   userMotoId: number
+  unit: Unit
   onClose: () => void
 }
 
-export default function CreateTicketForm({ userMotoId, onClose }: Props) {
+export default function CreateTicketForm({ userMotoId, unit, onClose }: Props) {
   const { t } = useTranslation()
   const [operation, setOperation] = useState('')
   const [targetKm, setTargetKm] = useState('')
@@ -29,7 +31,7 @@ export default function CreateTicketForm({ userMotoId, onClose }: Props) {
     createTicket(
       {
         operation: operation.trim(),
-        targetKm: targetKm ? Number(targetKm) : undefined,
+        targetValue: targetKm ? Number(targetKm) : undefined,
       },
       {
         onSuccess: (ticket) => {
@@ -38,7 +40,7 @@ export default function CreateTicketForm({ userMotoId, onClose }: Props) {
               {
                 id: ticket.id,
                 operation: operation.trim(),
-                customKm: intervalKm ? Number(intervalKm) : null,
+                customValue: intervalKm ? Number(intervalKm) : null,
                 customDays: intervalDays ? Number(intervalDays) : null,
               },
               { onSuccess: onClose },
@@ -59,26 +61,30 @@ export default function CreateTicketForm({ userMotoId, onClose }: Props) {
         onChange={(e) => setOperation(e.target.value)}
         autoFocus
       />
-      <Input
-        type="number"
-        placeholder={t('ticket.form.target_km.placeholder')}
-        value={targetKm}
-        onChange={(e) => setTargetKm(e.target.value)}
-        min={0}
-      />
+      {unit !== 'none' && (
+        <Input
+          type="number"
+          placeholder={t('ticket.form.target_value.placeholder', { context: unit })}
+          value={targetKm}
+          onChange={(e) => setTargetKm(e.target.value)}
+          min={0}
+        />
+      )}
       <label className={styles.switchLabel} htmlFor="recurring">
         {t('ticket.form.recurrence')}
         <Switch id="recurring" checked={recurring} onCheckedChange={setRecurring} />
       </label>
       {recurring && (
         <div className={styles.recurrence}>
-          <Input
-            type="number"
-            placeholder={t('ticket.form.interval_km.placeholder')}
-            value={intervalKm}
-            onChange={(e) => setIntervalKm(e.target.value)}
-            min={1}
-          />
+          {unit !== 'none' && (
+            <Input
+              type="number"
+              placeholder={t('ticket.form.interval_value.placeholder', { context: unit })}
+              value={intervalKm}
+              onChange={(e) => setIntervalKm(e.target.value)}
+              min={1}
+            />
+          )}
           <Input
             type="number"
             placeholder={t('ticket.form.interval_days.placeholder')}

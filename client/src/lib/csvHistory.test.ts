@@ -119,7 +119,7 @@ describe('autoMatchInterval', () => {
 
 describe('jsonImportSchema', () => {
   it('accepts a valid entries array', () => {
-    const result = jsonImportSchema.safeParse([{ operation: 'Vidange', doneAt: '2024-01-01T00:00:00.000Z', doneKm: 8000 }])
+    const result = jsonImportSchema.safeParse([{ operation: 'Vidange', doneAt: '2024-01-01T00:00:00.000Z', doneValue: 8000 }])
     expect(result.success).toBe(true)
   })
 
@@ -133,13 +133,13 @@ describe('jsonImportSchema', () => {
     expect(result.success).toBe(false)
   })
 
-  it('rejects a non-integer doneKm', () => {
-    const result = jsonImportSchema.safeParse([{ operation: 'Vidange', doneAt: '2024-01-01T00:00:00.000Z', doneKm: 8000.5 }])
+  it('rejects a non-integer doneValue', () => {
+    const result = jsonImportSchema.safeParse([{ operation: 'Vidange', doneAt: '2024-01-01T00:00:00.000Z', doneValue: 8000.5 }])
     expect(result.success).toBe(false)
   })
 
-  it('rejects a negative doneKm', () => {
-    const result = jsonImportSchema.safeParse([{ operation: 'Vidange', doneAt: '2024-01-01T00:00:00.000Z', doneKm: -100 }])
+  it('rejects a negative doneValue', () => {
+    const result = jsonImportSchema.safeParse([{ operation: 'Vidange', doneAt: '2024-01-01T00:00:00.000Z', doneValue: -100 }])
     expect(result.success).toBe(false)
   })
 })

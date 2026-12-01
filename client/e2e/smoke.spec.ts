@@ -1,16 +1,16 @@
 import { test, expect, type Page } from '@playwright/test'
 
 const MOTO = [
-  { id: 1, currentKm: 15200, acquiredAt: '2021-03-15T00:00:00.000Z',
-    motorcycleId: 1, brand: 'Suzuki', model: 'GSF 600 Bandit', year: 1997,
-    isCustom: false, catalogSlug: 'suzuki-gsf600-bandit-1995-1999' },
+  { id: 1, currentValue: 15200, unit: 'km', acquiredAt: '2021-03-15T00:00:00.000Z',
+    equipmentId: 1, brand: 'Suzuki', model: 'GSF 600 Bandit', year: 1997,
+    equipmentType: 'motorcycle', isCustom: false, catalogSlug: 'suzuki-gsf600-bandit-1995-1999' },
 ]
 
 const TICKETS = [
-  { id: 1, userMotorcycleId: 1, catalogSlug: 'suzuki-gsf600-bandit-1995-1999',
+  { id: 1, userEquipmentId: 1, catalogSlug: 'suzuki-gsf600-bandit-1995-1999',
     intervalSlug: 'oil-change', customIntervalId: null, operation: 'Vidange moteur',
-    status: 'todo', targetKm: 15000, targetDate: null, doneKm: null, doneAt: null,
-    customKm: null, customDays: null },
+    status: 'todo', targetValue: 15000, targetDate: null, doneValue: null, doneAt: null,
+    customValue: null, customDays: null },
 ]
 
 const CATALOG_ENTRY = {
@@ -28,9 +28,9 @@ async function setupMocks(page: Page) {
   await page.route('**/api/v1/catalog', (route) => route.fulfill({ json: CATALOG_SUMMARIES }))
   await page.route('**/api/v1/catalog/**', (route) => route.fulfill({ json: CATALOG_ENTRY }))
   await page.route('**/api/v1/tickets**', (route) => route.fulfill({ json: TICKETS }))
-  await page.route('**/api/v1/user-motorcycles', (route) => route.fulfill({ json: MOTO }))
-  await page.route('**/api/v1/user-motorcycles/*/velocity', (route) =>
-    route.fulfill({ json: { kmPerDay: null, dataPoints: 0, periodDays: 0 } })
+  await page.route('**/api/v1/user-equipment', (route) => route.fulfill({ json: MOTO }))
+  await page.route('**/api/v1/user-equipment/*/velocity', (route) =>
+    route.fulfill({ json: { valuePerDay: null, dataPoints: 0, periodDays: 0 } })
   )
 }
 

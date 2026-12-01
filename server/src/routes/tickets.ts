@@ -4,33 +4,33 @@ import { z } from 'zod'
 import { db } from '../db/index.js'
 import {
   tickets,
-  userMotorcycles,
+  userEquipment,
   intervalOverrides,
   customIntervals,
-  motorcycles,
+  equipment,
   ticketParts,
   TICKET_STATUSES,
   type TicketStatus,
 } from '../db/schema/index.js'
 import { validateBody } from '../middleware/validate.js'
-import { regenerateIfDue } from '../lib/ticketRegeneration.js'
+import { regenerateIfDue, hasNoValueUnit } from '../lib/ticketRegeneration.js'
 import logger from '../lib/logger.js'
 import { parseId } from '../lib/parseId.js'
 
 const router = Router()
 
 const createSchema = z.object({
-  userMotorcycleId: z.number().int().positive(),
+  userEquipmentId: z.number().int().positive(),
   operation: z.string().min(1),
   catalogSlug: z.string().optional(),
   intervalSlug: z.string().optional(),
-  targetKm: z.number().int().min(0).optional(),
+  targetValue: z.number().int().min(0).optional(),
   targetDate: z.coerce.date().optional(),
 })
 
 const updateTicketSchema = z.object({
   operation: z.string().min(1).optional(),
-  targetKm: z.number().int().min(0).nullable().optional(),
+  targetValue: z.number().int().min(0).nullable().optional(),
 })
 
 const updateStatusSchema = z.object({
@@ -38,7 +38,7 @@ const updateStatusSchema = z.object({
 })
 
 const updateIntervalSchema = z.object({
-  customKm: z.number().int().positive().nullable().optional(),
+  customValue: z.number().int().positive().nullable().optional(),
   customDays: z.number().int().positive().nullable().optional(),
   operation: z.string().min(1).optional(),
 })
@@ -51,36 +51,36 @@ const VALID_TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {
 }
 
 router.get('/', (req, res) => {
-  const userMotorcycleId = parseId(req.query.userMotorcycleId, res)
-  if (userMotorcycleId === null) return
+  const userEquipmentId = parseId(req.query.userEquipmentId, res)
+  if (userEquipmentId === null) return
 
   const result = db
     .select({
       id: tickets.id,
-      userMotorcycleId: tickets.userMotorcycleId,
+      userEquipmentId: tickets.userEquipmentId,
       catalogSlug: tickets.catalogSlug,
       intervalSlug: tickets.intervalSlug,
       customIntervalId: tickets.customIntervalId,
       operation: tickets.operation,
       status: tickets.status,
-      targetKm: tickets.targetKm,
+      targetValue: tickets.targetValue,
       targetDate: tickets.targetDate,
-      doneKm: tickets.doneKm,
+      doneValue: tickets.doneValue,
       doneAt: tickets.doneAt,
       photoBase64: tickets.photoBase64,
-      customKm: intervalOverrides.customKm,
+      customValue: intervalOverrides.customValue,
       customDays: intervalOverrides.customDays,
     })
     .from(tickets)
     .leftJoin(
       intervalOverrides,
       and(
-        eq(intervalOverrides.userMotorcycleId, tickets.userMotorcycleId),
+        eq(intervalOverrides.userEquipmentId, tickets.userEquipmentId),
         eq(intervalOverrides.catalogSlug, tickets.catalogSlug),
         eq(intervalOverrides.intervalSlug, tickets.intervalSlug),
       ),
     )
-    .where(eq(tickets.userMotorcycleId, userMotorcycleId))
+    .where(eq(tickets.userEquipmentId, userEquipmentId))
     .all()
 
   res.json(result)
@@ -89,16 +89,22 @@ router.get('/', (req, res) => {
 router.post('/', validateBody(createSchema), (req, res) => {
   const body = res.locals.body as z.infer<typeof createSchema>
 
-  const userMoto = db.select().from(userMotorcycles).where(eq(userMotorcycles.id, body.userMotorcycleId)).get()
-  if (!userMoto) {
-    logger.warn({ userMotorcycleId: body.userMotorcycleId }, 'User motorcycle not found')
-    res.status(404).json({ error: 'User motorcycle not found' })
+  const userEquip = db.select().from(userEquipment).where(eq(userEquipment.id, body.userEquipmentId)).get()
+  if (!userEquip) {
+    logger.warn({ userEquipmentId: body.userEquipmentId }, 'User equipment not found')
+    res.status(404).json({ error: 'User equipment not found' })
+    return
+  }
+
+  if (body.targetValue != null && hasNoValueUnit(body.userEquipmentId)) {
+    logger.warn({ userEquipmentId: body.userEquipmentId }, 'Value-based target rejected: equipment has no unit of measurement')
+    res.status(422).json({ error: 'Cannot set a value-based target on equipment with no unit of measurement' })
     return
   }
 
   const [created] = db.insert(tickets).values(body).returning().all()
 
-  logger.info({ ticketId: created.id, operation: created.operation, userMotorcycleId: body.userMotorcycleId }, 'Ticket created')
+  logger.info({ ticketId: created.id, operation: created.operation, userEquipmentId: body.userEquipmentId }, 'Ticket created')
   res.status(201).json(created)
 })
 
@@ -123,21 +129,21 @@ router.patch('/:id/status', validateBody(updateStatusSchema), (req, res) => {
 
   let updates: Partial<typeof ticket>
   if (status === 'done') {
-    const userMotoForKm = db.select().from(userMotorcycles).where(eq(userMotorcycles.id, ticket.userMotorcycleId)).get()
-    if (!userMotoForKm) {
-      logger.warn({ ticketId: id, userMotorcycleId: ticket.userMotorcycleId }, 'User motorcycle not found on done transition')
-      res.status(500).json({ error: 'User motorcycle not found' })
+    const userEquipForValue = db.select().from(userEquipment).where(eq(userEquipment.id, ticket.userEquipmentId)).get()
+    if (!userEquipForValue) {
+      logger.warn({ ticketId: id, userEquipmentId: ticket.userEquipmentId }, 'User equipment not found on done transition')
+      res.status(500).json({ error: 'User equipment not found' })
       return
     }
-    updates = { status, doneAt: new Date(), doneKm: userMotoForKm.currentKm }
+    updates = { status, doneAt: new Date(), doneValue: userEquipForValue.currentValue }
   } else {
-    updates = { status, doneAt: null, doneKm: null }
+    updates = { status, doneAt: null, doneValue: null }
   }
 
   const [updated] = db.update(tickets).set(updates).where(eq(tickets.id, id)).returning().all()
 
   if (status === 'done') {
-    regenerateIfDue(ticket.userMotorcycleId, updated)
+    regenerateIfDue(ticket.userEquipmentId, updated)
   }
 
   res.json(updated)
@@ -147,7 +153,7 @@ router.patch('/:id/interval', validateBody(updateIntervalSchema), (req, res) => 
   const id = parseId(req.params.id, res)
   if (id === null) return
 
-  const { customKm, customDays, operation } = res.locals.body as z.infer<typeof updateIntervalSchema>
+  const { customValue, customDays, operation } = res.locals.body as z.infer<typeof updateIntervalSchema>
 
   const ticket = db.select().from(tickets).where(eq(tickets.id, id)).get()
   if (!ticket) {
@@ -155,64 +161,70 @@ router.patch('/:id/interval', validateBody(updateIntervalSchema), (req, res) => 
     return
   }
 
-  const userMoto = db.select().from(userMotorcycles).where(eq(userMotorcycles.id, ticket.userMotorcycleId)).get()
-  if (!userMoto) {
-    logger.warn({ ticketId: id, userMotorcycleId: ticket.userMotorcycleId }, 'User motorcycle not found on interval update')
-    res.status(404).json({ error: 'User motorcycle not found' })
+  const userEquip = db.select().from(userEquipment).where(eq(userEquipment.id, ticket.userEquipmentId)).get()
+  if (!userEquip) {
+    logger.warn({ ticketId: id, userEquipmentId: ticket.userEquipmentId }, 'User equipment not found on interval update')
+    res.status(404).json({ error: 'User equipment not found' })
+    return
+  }
+
+  if (customValue != null && hasNoValueUnit(ticket.userEquipmentId)) {
+    logger.warn({ ticketId: id, userEquipmentId: ticket.userEquipmentId }, 'Value-based interval rejected: equipment has no unit')
+    res.status(422).json({ error: 'Cannot set a value-based interval on equipment with no unit of measurement' })
     return
   }
 
   if (ticket.catalogSlug && ticket.intervalSlug) {
     db.insert(intervalOverrides)
       .values({
-        userMotorcycleId: ticket.userMotorcycleId,
+        userEquipmentId: ticket.userEquipmentId,
         catalogSlug: ticket.catalogSlug,
         intervalSlug: ticket.intervalSlug,
-        customKm: customKm ?? null,
+        customValue: customValue ?? null,
         customDays: customDays ?? null,
       })
       .onConflictDoUpdate({
-        target: [intervalOverrides.userMotorcycleId, intervalOverrides.catalogSlug, intervalOverrides.intervalSlug],
-        set: { customKm: customKm ?? null, customDays: customDays ?? null },
+        target: [intervalOverrides.userEquipmentId, intervalOverrides.catalogSlug, intervalOverrides.intervalSlug],
+        set: { customValue: customValue ?? null, customDays: customDays ?? null },
       })
       .run()
-    logger.info({ ticketId: ticket.id, catalogSlug: ticket.catalogSlug, intervalSlug: ticket.intervalSlug, customKm, customDays }, 'Interval override upserted')
+    logger.info({ ticketId: ticket.id, catalogSlug: ticket.catalogSlug, intervalSlug: ticket.intervalSlug, customValue, customDays }, 'Interval override upserted')
   } else if (!ticket.customIntervalId) {
     if (!operation) {
       res.status(400).json({ error: 'operation is required for tickets without an existing interval' })
       return
     }
-    const moto = db.select().from(motorcycles).where(eq(motorcycles.id, userMoto.motorcycleId)).get()
-    if (!moto) {
-      res.status(404).json({ error: 'Motorcycle not found' })
+    const equip = db.select().from(equipment).where(eq(equipment.id, userEquip.equipmentId)).get()
+    if (!equip) {
+      res.status(404).json({ error: 'Equipment not found' })
       return
     }
     const [newInterval] = db
       .insert(customIntervals)
-      .values({ motorcycleId: moto.id, operation, intervalKm: customKm ?? null, intervalDays: customDays ?? null })
+      .values({ equipmentId: equip.id, operation, intervalValue: customValue ?? null, intervalDays: customDays ?? null })
       .returning()
       .all()
     db.update(tickets).set({ customIntervalId: newInterval.id, operation }).where(eq(tickets.id, ticket.id)).run()
     logger.info({ ticketId: ticket.id, customIntervalId: newInterval.id, operation }, 'Custom interval created for ticket')
   } else {
     db.update(customIntervals)
-      .set({ intervalKm: customKm ?? null, intervalDays: customDays ?? null })
+      .set({ intervalValue: customValue ?? null, intervalDays: customDays ?? null })
       .where(eq(customIntervals.id, ticket.customIntervalId))
       .run()
-    logger.info({ ticketId: ticket.id, customIntervalId: ticket.customIntervalId, customKm, customDays }, 'Custom interval updated')
+    logger.info({ ticketId: ticket.id, customIntervalId: ticket.customIntervalId, customValue, customDays }, 'Custom interval updated')
   }
 
-  const newTargetKm = customKm != null ? userMoto.currentKm + customKm : null
+  const newTargetValue = customValue != null ? userEquip.currentValue + customValue : null
   const newTargetDate = customDays != null ? new Date(Date.now() + customDays * 24 * 60 * 60 * 1000) : null
 
   const [updated] = db
     .update(tickets)
-    .set({ targetKm: newTargetKm, targetDate: newTargetDate })
+    .set({ targetValue: newTargetValue, targetDate: newTargetDate })
     .where(eq(tickets.id, id))
     .returning()
     .all()
 
-  logger.info({ ticketId: ticket.id, customKm, customDays }, 'Ticket interval updated')
+  logger.info({ ticketId: ticket.id, customValue, customDays }, 'Ticket interval updated')
   res.json(updated)
 })
 
@@ -221,8 +233,8 @@ router.patch('/:id', validateBody(updateTicketSchema), (req, res) => {
   if (id === null) return
 
   const body = res.locals.body as z.infer<typeof updateTicketSchema>
-  if (!body.operation && body.targetKm === undefined) {
-    res.status(400).json({ error: 'At least one field required: operation, targetKm' })
+  if (!body.operation && body.targetValue === undefined) {
+    res.status(400).json({ error: 'At least one field required: operation, targetValue' })
     return
   }
 
@@ -233,17 +245,23 @@ router.patch('/:id', validateBody(updateTicketSchema), (req, res) => {
     return
   }
 
+  if (body.targetValue != null && hasNoValueUnit(ticket.userEquipmentId)) {
+    logger.warn({ ticketId: id, userEquipmentId: ticket.userEquipmentId }, 'Value-based target rejected: equipment has no unit of measurement')
+    res.status(422).json({ error: 'Cannot set a value-based target on equipment with no unit of measurement' })
+    return
+  }
+
   const [updated] = db
     .update(tickets)
     .set({
       ...(body.operation !== undefined && { operation: body.operation }),
-      ...(body.targetKm !== undefined && { targetKm: body.targetKm }),
+      ...(body.targetValue !== undefined && { targetValue: body.targetValue }),
     })
     .where(eq(tickets.id, id))
     .returning()
     .all()
 
-  logger.info({ ticketId: updated.id, operation: updated.operation, targetKm: updated.targetKm }, 'Ticket updated')
+  logger.info({ ticketId: updated.id, operation: updated.operation, targetValue: updated.targetValue }, 'Ticket updated')
   res.json(updated)
 })
 

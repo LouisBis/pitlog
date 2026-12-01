@@ -25,11 +25,11 @@ The original plan was a single `motorcycle_intervals` table, a **pure frequency-
 ```
 motorcycle_intervals
   id                  PK
-  user_motorcycle_id  FK → user_motorcycles  NOT NULL
+  user_equipment_id  FK → user_equipment  NOT NULL
   interval_id         FK → intervals          NOT NULL
-  custom_km           INT nullable
+  custom_value           INT nullable
   custom_days         INT nullable
-  UNIQUE (user_motorcycle_id, interval_id)
+  UNIQUE (user_equipment_id, interval_id)
 ```
 
 This assumed a database-backed `intervals` table that every catalog interval and every custom operation would be inserted into, so `motorcycle_intervals` could always point at one row via `interval_id`.
@@ -40,17 +40,17 @@ No `intervals` table and no `motorcycle_intervals` table exist. Catalog interval
 
 The two cases from the Context section ended up as two separate tables instead:
 
-**`interval_overrides`** (`server/src/db/schema/intervalOverrides.ts`) — overrides a *catalog* interval's recurrence. Keyed by `(userMotorcycleId, catalogSlug, intervalSlug)` — a text key, not a foreign key, because the interval it overrides lives in JSON, not in a table row.
+**`interval_overrides`** (`server/src/db/schema/intervalOverrides.ts`) — overrides a *catalog* interval's recurrence. Keyed by `(userEquipmentId, catalogSlug, intervalSlug)` — a text key, not a foreign key, because the interval it overrides lives in JSON, not in a table row.
 
 ```
 interval_overrides
   id                  PK
-  user_motorcycle_id  FK → user_motorcycles  NOT NULL
+  user_equipment_id  FK → user_equipment  NOT NULL
   catalog_slug        TEXT NOT NULL
   interval_slug       TEXT NOT NULL
-  custom_km           INT nullable
+  custom_value           INT nullable
   custom_days         INT nullable
-  UNIQUE (user_motorcycle_id, catalog_slug, interval_slug)
+  UNIQUE (user_equipment_id, catalog_slug, interval_slug)
 ```
 
 **`custom_intervals`** (`server/src/db/schema/customIntervals.ts`) — a brand-new recurring operation with no catalog equivalent. This is exactly the "rejected design" above: it carries its own `operation` text column, because there is no `intervals` table for the name to live in instead.
@@ -58,9 +58,9 @@ interval_overrides
 ```
 custom_intervals
   id              PK
-  motorcycle_id   FK → motorcycles  NOT NULL
+  equipment_id    FK → equipment  NOT NULL
   operation       TEXT NOT NULL
-  interval_km     INT nullable
+  interval_value     INT nullable
   interval_days   INT nullable
 ```
 
@@ -70,8 +70,8 @@ A ticket links to one or the other via `catalogSlug` + `intervalSlug` (catalog i
 
 When a ticket is marked done, `resolveInterval` (`server/src/lib/ticketRegeneration.ts`) resolves the effective km/days:
 
-1. If the ticket has `catalogSlug` + `intervalSlug`: load the catalog JSON entry, then check `interval_overrides` for a matching `(userMotorcycleId, catalogSlug, intervalSlug)` row — its `custom_km`/`custom_days` win when set, otherwise fall back to the catalog interval's own `km`/`days`.
-2. If the ticket has `customIntervalId`: load that `custom_intervals` row directly — its `interval_km`/`interval_days` are the only source, there is no catalog fallback.
+1. If the ticket has `catalogSlug` + `intervalSlug`: load the catalog JSON entry, then check `interval_overrides` for a matching `(userEquipmentId, catalogSlug, intervalSlug)` row — its `custom_value`/`custom_days` win when set, otherwise fall back to the catalog interval's own `km`/`days`.
+2. If the ticket has `customIntervalId`: load that `custom_intervals` row directly — its `interval_value`/`interval_days` are the only source, there is no catalog fallback.
 3. Otherwise: no interval, the ticket does not regenerate.
 
 ## Consequences

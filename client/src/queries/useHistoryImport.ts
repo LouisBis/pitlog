@@ -4,12 +4,12 @@ import log from '@/lib/logger'
 import type { HistoryImportEntry } from '@/types'
 
 /** Bulk-imports history entries for a motorcycle and refreshes its ticket list. */
-export const useImportHistory = (userMotorcycleId: number) => {
+export const useImportHistory = (userEquipmentId: number) => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (entries: HistoryImportEntry[]) => api.importHistory(userMotorcycleId, entries),
+    mutationFn: (entries: HistoryImportEntry[]) => api.importHistory(userEquipmentId, entries),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['tickets', userMotorcycleId] })
+      queryClient.invalidateQueries({ queryKey: ['tickets', userEquipmentId] })
     },
     onError: (err) => {
       log.error('[useImportHistory] failed', err)

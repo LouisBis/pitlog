@@ -41,7 +41,7 @@ export default function MatchingStep({ rows, candidates, onContinue }: Props) {
         operation: row.operation,
         // validRows is freshly filtered to error === null, which mapRows only sets when both fields are non-null
         doneAt: row.doneAt as string,
-        doneKm: row.doneKm as number,
+        doneValue: row.doneKm as number,
         catalogSlug: candidate?.catalogSlug,
         intervalSlug: candidate?.intervalSlug,
         customIntervalId: candidate?.customIntervalId,

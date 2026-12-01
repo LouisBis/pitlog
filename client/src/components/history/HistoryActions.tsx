@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/Button'
 import { buildCsvExport, buildJsonExport, downloadFile } from '@/lib/historyExport'
 import ImportHistoryDialog from './ImportHistoryDialog'
-import type { Ticket, UserMotorcycle } from '@/types'
+import type { Ticket, UserEquipment } from '@/types'
 import styles from './HistoryActions.module.css'
 
 interface Props {
-  moto: UserMotorcycle
+  moto: UserEquipment
   doneTickets: Ticket[]
   existingTickets: Ticket[]
 }
@@ -21,7 +21,7 @@ export default function HistoryActions({ moto, doneTickets, existingTickets }: P
   const filenameBase = `pitlog-historique-${moto.brand}-${moto.model}`.toLowerCase().replace(/\s+/g, '-')
 
   const handleExportCsv = () => {
-    downloadFile(buildCsvExport(doneTickets, t), `${filenameBase}.csv`, 'text/csv')
+    downloadFile(buildCsvExport(doneTickets, moto.unit, t), `${filenameBase}.csv`, 'text/csv')
     setExportMenuOpen(false)
   }
 
