@@ -1,14 +1,14 @@
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
-import { motorcycles } from './motorcycles.js'
+import { equipment } from './equipment.js'
 
-export const userMotorcycles = sqliteTable('user_motorcycles', {
+export const userEquipment = sqliteTable('user_equipment', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  motorcycleId: integer('motorcycle_id')
+  equipmentId: integer('equipment_id')
     .notNull()
-    .references(() => motorcycles.id),
-  currentKm: integer('current_km').notNull().default(0),
+    .references(() => equipment.id),
+  currentValue: integer('current_value').notNull().default(0),
   acquiredAt: integer('acquired_at', { mode: 'timestamp' }).notNull(),
-  /** User-chosen accent swatch key for a custom motorcycle (e.g. 'blue'). Null = default brass.
+  /** User-chosen accent swatch key for a custom (non-catalog) equipment. Null = default brass.
    *  Catalog motorcycles never set this — their accent is a fixed brand lookup on the client. */
   accentColor: text('accent_color'),
 })
