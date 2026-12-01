@@ -42,4 +42,16 @@ describe('AddEquipmentForm', () => {
     await userEvent.selectOptions(screen.getAllByRole('combobox')[0], 'tractor')
     expect(screen.getByPlaceholderText('Heures moteur actuelles')).toBeInTheDocument()
   })
+
+  it('clears brand/model/year/currentValue when switching equipment type', async () => {
+    renderWithClient(<AddEquipmentForm catalogue={catalogue} onClose={() => {}} />)
+
+    await userEvent.type(screen.getByPlaceholderText('Marque'), 'Suzuki')
+    await userEvent.type(screen.getByPlaceholderText('Modèle'), 'GSF 600 Bandit')
+
+    await userEvent.selectOptions(screen.getAllByRole('combobox')[0], 'tractor')
+
+    expect(screen.getByPlaceholderText('Marque')).toHaveValue('')
+    expect(screen.getByPlaceholderText('Modèle')).toHaveValue('')
+  })
 })

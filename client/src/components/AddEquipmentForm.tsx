@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CatalogSummary, EquipmentType, Unit } from '@/types'
-import { useAddEquipment } from '@/queries/useUserEquipment'
+import { useAddEquipmentForm } from '@/hooks/useAddEquipmentForm'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
@@ -21,20 +21,18 @@ const UNIT_OPTIONS: Unit[] = ['km', 'hours', 'none']
 export default function AddEquipmentForm({ catalogue, onClose }: Props) {
   const { t } = useTranslation()
   const [equipmentType, setEquipmentType] = useState<EquipmentType>('motorcycle')
-  const [brand, setBrand] = useState('')
-  const [model, setModel] = useState('')
-  const [year, setYear] = useState('')
-  const [unit, setUnit] = useState<Unit>('km')
-  const [currentValue, setCurrentValue] = useState('')
-  const { mutate: addEquipment, isPending, isError } = useAddEquipment()
+  const { form, set, setBrand, setModel, reset, resolvedUnit, isValid, isPending, isError, handleSubmit } =
+    useAddEquipmentForm(equipmentType, onClose)
 
   // Cascade filtering: models depend on brand, years depend on brand + model.
   // Case-insensitive comparison lets users type freely without matching catalogue casing exactly.
   const brands = useMemo(() => [...new Set(catalogue.map((m) => m.brand))].sort(), [catalogue])
   const models = useMemo(
     () =>
-      [...new Set(catalogue.filter((m) => m.brand.toLowerCase() === brand.toLowerCase()).map((m) => m.model))].sort(),
-    [catalogue, brand],
+      [
+        ...new Set(catalogue.filter((m) => m.brand.toLowerCase() === form.brand.toLowerCase()).map((m) => m.model)),
+      ].sort(),
+    [catalogue, form.brand],
   )
   const years = useMemo(
     () =>
@@ -42,7 +40,8 @@ export default function AddEquipmentForm({ catalogue, onClose }: Props) {
         ...new Set(
           catalogue
             .filter(
-              (m) => m.brand.toLowerCase() === brand.toLowerCase() && m.model.toLowerCase() === model.toLowerCase(),
+              (m) =>
+                m.brand.toLowerCase() === form.brand.toLowerCase() && m.model.toLowerCase() === form.model.toLowerCase(),
             )
             .flatMap((m) => {
               const end = m.year_end ?? new Date().getFullYear()
@@ -50,27 +49,10 @@ export default function AddEquipmentForm({ catalogue, onClose }: Props) {
             }),
         ),
       ].sort((a, b) => b - a),
-    [catalogue, brand, model],
+    [catalogue, form.brand, form.model],
   )
 
-  const resolvedUnit: Unit = equipmentType === 'other' ? unit : equipmentType === 'tractor' ? 'hours' : 'km'
-  const isValid = brand.trim() && model.trim() && (resolvedUnit === 'none' || Number(currentValue) >= 0)
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!isValid) return
-    addEquipment(
-      {
-        brand: brand.trim(),
-        model: model.trim(),
-        ...(year && { year: Number(year) }),
-        equipmentType,
-        ...(equipmentType === 'other' && { unit }),
-        ...(resolvedUnit !== 'none' && { currentValue: Number(currentValue) }),
-      },
-      { onSuccess: onClose },
-    )
-  }
+  const isMotorcycle = equipmentType === 'motorcycle'
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
@@ -81,10 +63,7 @@ export default function AddEquipmentForm({ catalogue, onClose }: Props) {
           value={equipmentType}
           onChange={(e) => {
             setEquipmentType(e.target.value as EquipmentType)
-            setBrand('')
-            setModel('')
-            setYear('')
-            setCurrentValue('')
+            reset()
           }}
         >
           {EQUIPMENT_TYPE_OPTIONS.map((type) => (
@@ -96,15 +75,12 @@ export default function AddEquipmentForm({ catalogue, onClose }: Props) {
 
         <Input
           placeholder={t('add_moto.brand')}
-          value={brand}
-          onChange={(e) => {
-            setBrand(e.target.value)
-            setModel('')
-          }}
-          list={equipmentType === 'motorcycle' ? 'brand-list' : undefined}
+          value={form.brand}
+          onChange={(e) => setBrand(e.target.value)}
+          list={isMotorcycle ? 'brand-list' : undefined}
           autoFocus
         />
-        {equipmentType === 'motorcycle' && (
+        {isMotorcycle && (
           <datalist id="brand-list">
             {brands.map((b) => (
               <option key={b} value={b} />
@@ -114,14 +90,11 @@ export default function AddEquipmentForm({ catalogue, onClose }: Props) {
 
         <Input
           placeholder={t('add_moto.model')}
-          value={model}
-          onChange={(e) => {
-            setModel(e.target.value)
-            setYear('')
-          }}
-          list={equipmentType === 'motorcycle' ? 'model-list' : undefined}
+          value={form.model}
+          onChange={(e) => setModel(e.target.value)}
+          list={isMotorcycle ? 'model-list' : undefined}
         />
-        {equipmentType === 'motorcycle' && (
+        {isMotorcycle && (
           <datalist id="model-list">
             {models.map((m) => (
               <option key={m} value={m} />
@@ -131,11 +104,11 @@ export default function AddEquipmentForm({ catalogue, onClose }: Props) {
 
         <Input
           placeholder={t('add_moto.year')}
-          value={year}
-          onChange={(e) => setYear(e.target.value)}
-          list={equipmentType === 'motorcycle' ? 'year-list' : undefined}
+          value={form.year}
+          onChange={(e) => set('year', e.target.value)}
+          list={isMotorcycle ? 'year-list' : undefined}
         />
-        {equipmentType === 'motorcycle' && (
+        {isMotorcycle && (
           <datalist id="year-list">
             {years.map((y) => (
               <option key={y} value={y} />
@@ -144,7 +117,7 @@ export default function AddEquipmentForm({ catalogue, onClose }: Props) {
         )}
 
         {equipmentType === 'other' && (
-          <Select value={unit} onChange={(e) => setUnit(e.target.value as Unit)}>
+          <Select value={form.unit} onChange={(e) => set('unit', e.target.value as Unit)}>
             {UNIT_OPTIONS.map((u) => (
               <option key={u} value={u}>
                 {t(`add_moto.unit.${u}`)}
@@ -157,8 +130,8 @@ export default function AddEquipmentForm({ catalogue, onClose }: Props) {
           <Input
             type="number"
             placeholder={t(`add_moto.current_value.${resolvedUnit}`)}
-            value={currentValue}
-            onChange={(e) => setCurrentValue(e.target.value)}
+            value={form.currentValue}
+            onChange={(e) => set('currentValue', e.target.value)}
             min={0}
           />
         )}
