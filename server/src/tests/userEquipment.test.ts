@@ -285,6 +285,19 @@ describe('PATCH /api/v1/user-equipment/:id/value', () => {
     const res = await request(app).patch('/api/v1/user-equipment/999/value').send({ value: 9000 })
     expect(res.status).toBe(404)
   })
+
+  it('returns 422 when updating currentValue on unit-"none" equipment', async () => {
+    const res1 = await request(app)
+      .post('/api/v1/user-equipment')
+      .send({ brand: 'Generic', model: 'Tool box', equipmentType: 'other', unit: 'none' })
+    const userEquipmentId = res1.body.id
+
+    const res = await request(app)
+      .patch(`/api/v1/user-equipment/${userEquipmentId}/value`)
+      .send({ value: 10 })
+
+    expect(res.status).toBe(422)
+  })
 })
 
 describe('PATCH /api/v1/user-equipment/:id/accent-color', () => {

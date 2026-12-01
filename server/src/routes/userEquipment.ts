@@ -381,6 +381,12 @@ router.patch('/:id/value', validateBody(updateValueSchema), (req, res) => {
     return
   }
 
+  if (userEquip.unit === 'none') {
+    logger.warn({ userEquipmentId: id }, 'Value update rejected: equipment has no unit of measurement')
+    res.status(422).json({ error: 'Cannot update currentValue on equipment with no unit of measurement' })
+    return
+  }
+
   if (value <= userEquip.currentValue) {
     logger.warn({ userEquipmentId: id, currentValue: userEquip.currentValue, attempted: value }, 'Value update rejected')
     res.status(422).json({
