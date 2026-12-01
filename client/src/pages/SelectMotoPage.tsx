@@ -5,7 +5,7 @@ import { TrashIcon, MotorcycleIcon } from '@phosphor-icons/react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useUserEquipment, useDeleteEquipment } from '@/queries/useUserEquipment'
 import { useCatalogSummaries } from '@/queries/useCatalog'
-import AddMotoForm from '@/components/AddMotoForm'
+import AddEquipmentForm from '@/components/AddEquipmentForm'
 import AccentColorPicker from '@/components/AccentColorPicker'
 import { Button } from '@/components/ui/Button'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -125,7 +125,7 @@ export default function SelectMotoPage() {
               transition={{ duration: 0.22, ease: 'easeInOut' }}
               style={{ overflow: 'hidden' }}
             >
-              <AddMotoForm catalogue={catalogue} onClose={() => setShowForm(false)} />
+              <AddEquipmentForm catalogue={catalogue} onClose={() => setShowForm(false)} />
             </motion.div>
           )}
         </AnimatePresence>

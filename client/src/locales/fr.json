@@ -48,13 +48,13 @@
     "tagline2": "Anticipe. Entretiens. Contrôle."
   },
   "garage": {
-    "title": "Mes motos",
+    "title": "Mon garage",
     "subtitle": "Sélectionne une moto pour accéder à son tableau de bord.",
     "tagline": "Journal de bord de tes révisions",
     "empty": "Aucune moto enregistrée.",
     "empty_state": {
       "title": "Ton garage est vide",
-      "subtitle": "Ajoute ta première moto pour commencer à suivre tes entretiens"
+      "subtitle": "Ajoute ton premier équipement pour commencer à suivre tes entretiens"
     },
     "add": "Ajouter une moto",
     "delete": "Supprimer cette moto",
@@ -82,7 +82,22 @@
     "current_km": "Kilométrage actuel",
     "submit": "Ajouter",
     "cancel": "Annuler",
-    "error": "Erreur lors de l'ajout de la moto."
+    "error": "Erreur lors de l'ajout de la moto.",
+    "type": {
+      "motorcycle": "Moto",
+      "tractor": "Tracteur",
+      "bike": "Vélo",
+      "other": "Autre"
+    },
+    "unit": {
+      "km": "Kilomètres",
+      "hours": "Heures",
+      "none": "Aucune mesure"
+    },
+    "current_value": {
+      "km": "Compteur actuel (km)",
+      "hours": "Heures moteur actuelles"
+    }
   },
   "board": {
     "part_ordered_hint": "Ajoute au moins une pièce avant de passer en commande",
