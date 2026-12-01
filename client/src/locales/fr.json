@@ -159,7 +159,8 @@
     },
     "done": {
       "at_value_km": "Fait à {{count, number}} km",
-      "at_value_hours": "Fait à {{count, number}} heures"
+      "at_value_hours": "Fait à {{count, number}} heures",
+      "at_value_none": "Fait"
     },
     "photo": {
       "view_alt": "Photo du ticket",
