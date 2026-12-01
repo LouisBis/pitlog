@@ -312,7 +312,7 @@ router.patch('/:id/value', validateBody(updateValueSchema), (req, res) => {
   }
 
   if (value <= userEquip.currentValue) {
-    logger.warn({ userMotoId: id, currentValue: userEquip.currentValue, attempted: value }, 'Value update rejected')
+    logger.warn({ userEquipmentId: id, currentValue: userEquip.currentValue, attempted: value }, 'Value update rejected')
     res.status(422).json({
       error: `New value (${value}) must be greater than current value (${userEquip.currentValue})`,
     })
