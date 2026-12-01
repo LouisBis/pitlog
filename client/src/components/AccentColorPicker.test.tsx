@@ -6,22 +6,24 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/mocks/server'
 import AccentColorPicker from './AccentColorPicker'
-import type { UserMotorcycle } from '@/types'
+import type { UserEquipment } from '@/types'
 
-const customMoto: UserMotorcycle = {
+const customMoto: UserEquipment = {
   id: 1,
-  currentKm: 1000,
+  currentValue: 1000,
+  unit: 'km',
   acquiredAt: '2022-01-01T00:00:00.000Z',
-  motorcycleId: 1,
+  equipmentId: 1,
   brand: 'Franken',
   model: 'Bike',
   year: 2020,
+  equipmentType: 'motorcycle',
   isCustom: true,
   catalogSlug: null,
   accentColor: null,
 }
 
-const catalogMoto: UserMotorcycle = {
+const catalogMoto: UserEquipment = {
   ...customMoto,
   id: 2,
   brand: 'Honda',
@@ -49,7 +51,7 @@ describe('AccentColorPicker', () => {
 
   it('calls the accent-color endpoint when a swatch is clicked', async () => {
     server.use(
-      http.patch('*/api/v1/user-motorcycles/:id/accent-color', () =>
+      http.patch('*/api/v1/user-equipment/:id/accent-color', () =>
         HttpResponse.json({ id: 1, accentColor: 'blue' }),
       ),
     )

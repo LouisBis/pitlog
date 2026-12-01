@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { useSetAccentColor } from '@/queries/useUserMotorcycles'
+import { useSetAccentColor } from '@/queries/useUserEquipment'
 import { CUSTOM_SWATCHES, SWATCH_ORDER, getBrandAccentColor } from '@/lib/accentColors'
-import type { UserMotorcycle } from '@/types'
+import type { UserEquipment } from '@/types'
 import styles from './AccentColorPicker.module.css'
 
 interface Props {
-  moto: UserMotorcycle
+  moto: UserEquipment
 }
 
 /** For a custom motorcycle, a row of swatch dots to pick its accent color.
@@ -32,7 +32,7 @@ export default function AccentColorPicker({ moto }: Props) {
             style={{ background: CUSTOM_SWATCHES[key]['--brand-accent'] }}
             aria-label={t('garage.accent_color.select', { color: t(`garage.accent_color.${key}`) })}
             aria-pressed={selected}
-            onClick={() => setAccentColor({ userMotorcycleId: moto.id, accentColor: key })}
+            onClick={() => setAccentColor({ userEquipmentId: moto.id, accentColor: key })}
           />
         )
       })}

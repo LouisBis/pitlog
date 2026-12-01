@@ -21,13 +21,13 @@ export default function TicketPhotoUpload({ ticket }: Props) {
     isPending: isUploading,
     isError: isUploadError,
     reset: resetUpdate,
-  } = useUpdateTicketPhoto(ticket.userMotorcycleId)
+  } = useUpdateTicketPhoto(ticket.userEquipmentId)
   const {
     mutate: deletePhoto,
     isPending: isDeleting,
     isError: isDeleteError,
     reset: resetDelete,
-  } = useDeleteTicketPhoto(ticket.userMotorcycleId)
+  } = useDeleteTicketPhoto(ticket.userEquipmentId)
   const [localError, setLocalError] = useState<string | null>(null)
 
   if (ticket.status !== 'done') return null

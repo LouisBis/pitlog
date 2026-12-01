@@ -1,7 +1,7 @@
 import log from './logger'
 import type {
   AccentSwatch,
-  AddMotorcyclePayload,
+  AddEquipmentPayload,
   CatalogEntry,
   CatalogSummary,
   CreateTicketPayload,
@@ -9,7 +9,7 @@ import type {
   Ticket,
   TicketPart,
   TicketStatus,
-  UserMotorcycle,
+  UserEquipment,
   VelocityResult,
   CreatePartPayload,
   HistoryImportEntry,
@@ -17,7 +17,7 @@ import type {
 
 export interface UpdateTicketPayload {
   operation?: string
-  targetKm?: number | null
+  targetValue?: number | null
 }
 
 // --- HTTP primitives ---
@@ -58,15 +58,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 // --- API endpoints ---
 
 export const api = {
-  getUserMotorcycles: () => request<UserMotorcycle[]>('/api/v1/user-motorcycles'),
+  getUserEquipment: () => request<UserEquipment[]>('/api/v1/user-equipment'),
 
-  addMotorcycle: (data: AddMotorcyclePayload) =>
-    request<UserMotorcycle>('/api/v1/user-motorcycles', {
+  addEquipment: (data: AddEquipmentPayload) =>
+    request<UserEquipment>('/api/v1/user-equipment', {
       method: 'POST',
       body: JSON.stringify(data),
     }),
 
-  getTickets: (userMotorcycleId: number) => request<Ticket[]>(`/api/v1/tickets?userMotorcycleId=${userMotorcycleId}`),
+  getTickets: (userEquipmentId: number) => request<Ticket[]>(`/api/v1/tickets?userEquipmentId=${userEquipmentId}`),
 
   createTicket: (data: CreateTicketPayload) =>
     request<Ticket>('/api/v1/tickets', {
@@ -80,23 +80,23 @@ export const api = {
       body: JSON.stringify({ status }),
     }),
 
-  getVelocity: (userMotorcycleId: number) =>
-    request<VelocityResult | null>(`/api/v1/user-motorcycles/${userMotorcycleId}/velocity`),
+  getVelocity: (userEquipmentId: number) =>
+    request<VelocityResult | null>(`/api/v1/user-equipment/${userEquipmentId}/velocity`),
 
-  importIntervals: (userMotorcycleId: number) =>
-    request<{ created: number }>(`/api/v1/user-motorcycles/${userMotorcycleId}/import-intervals`, {
+  importIntervals: (userEquipmentId: number) =>
+    request<{ created: number }>(`/api/v1/user-equipment/${userEquipmentId}/import-intervals`, {
       method: 'POST',
     }),
 
-  updateKm: (userMotorcycleId: number, km: number) =>
-    request<{ id: number; currentKm: number }>(`/api/v1/user-motorcycles/${userMotorcycleId}/km`, {
+  updateValue: (userEquipmentId: number, value: number) =>
+    request<{ id: number; currentValue: number }>(`/api/v1/user-equipment/${userEquipmentId}/value`, {
       method: 'PATCH',
-      body: JSON.stringify({ km }),
+      body: JSON.stringify({ value }),
     }),
 
-  setAccentColor: (userMotorcycleId: number, accentColor: AccentSwatch | null) =>
+  setAccentColor: (userEquipmentId: number, accentColor: AccentSwatch | null) =>
     request<{ id: number; accentColor: AccentSwatch | null }>(
-      `/api/v1/user-motorcycles/${userMotorcycleId}/accent-color`,
+      `/api/v1/user-equipment/${userEquipmentId}/accent-color`,
       { method: 'PATCH', body: JSON.stringify({ accentColor }) },
     ),
 
@@ -114,13 +114,13 @@ export const api = {
 
   deleteTicket: (id: number) => request<void>(`/api/v1/tickets/${id}`, { method: 'DELETE' }),
 
-  deleteMotorcycle: (userMotorcycleId: number) =>
-    request<void>(`/api/v1/user-motorcycles/${userMotorcycleId}`, {
+  deleteEquipment: (userEquipmentId: number) =>
+    request<void>(`/api/v1/user-equipment/${userEquipmentId}`, {
       method: 'DELETE',
     }),
 
-  importHistory: (userMotorcycleId: number, entries: HistoryImportEntry[]) =>
-    request<{ created: number; regenerated: number }>(`/api/v1/user-motorcycles/${userMotorcycleId}/history/import`, {
+  importHistory: (userEquipmentId: number, entries: HistoryImportEntry[]) =>
+    request<{ created: number; regenerated: number }>(`/api/v1/user-equipment/${userEquipmentId}/history/import`, {
       method: 'POST',
       body: JSON.stringify({ entries }),
     }),

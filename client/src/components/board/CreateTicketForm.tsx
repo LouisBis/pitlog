@@ -29,7 +29,7 @@ export default function CreateTicketForm({ userMotoId, onClose }: Props) {
     createTicket(
       {
         operation: operation.trim(),
-        targetKm: targetKm ? Number(targetKm) : undefined,
+        targetValue: targetKm ? Number(targetKm) : undefined,
       },
       {
         onSuccess: (ticket) => {
@@ -38,7 +38,7 @@ export default function CreateTicketForm({ userMotoId, onClose }: Props) {
               {
                 id: ticket.id,
                 operation: operation.trim(),
-                customKm: intervalKm ? Number(intervalKm) : null,
+                customValue: intervalKm ? Number(intervalKm) : null,
                 customDays: intervalDays ? Number(intervalDays) : null,
               },
               { onSuccess: onClose },

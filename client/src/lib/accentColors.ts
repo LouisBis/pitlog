@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import type { AccentSwatch, UserMotorcycle } from '@/types'
+import type { AccentSwatch, UserEquipment } from '@/types'
 
 interface AccentVars {
   '--brand-accent': string
@@ -40,7 +40,7 @@ export function getBrandAccentColor(brand: string): string | undefined {
 /** Resolves the `--brand-accent`/`--brand-accent-hover` CSS var overrides for a motorcycle, to
  *  spread as inline `style` on a moto-scoped page's root element. Returns undefined when the
  *  default brass accent applies (unmapped catalog brand, or no swatch chosen for a custom moto). */
-export function getAccentStyle(moto: UserMotorcycle): CSSProperties | undefined {
+export function getAccentStyle(moto: UserEquipment): CSSProperties | undefined {
   const vars = moto.isCustom
     ? moto.accentColor
       ? CUSTOM_SWATCHES[moto.accentColor]

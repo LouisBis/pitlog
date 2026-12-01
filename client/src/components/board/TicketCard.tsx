@@ -140,7 +140,7 @@ export default function TicketCard({
           urgency={urgency}
           kmLabel={kmLabel}
           daysLabel={daysLabel}
-          doneAtKmLabel={t('ticket.done.at_km', { count: ticket.doneKm ?? 0 })}
+          doneAtKmLabel={t('ticket.done.at_km', { count: ticket.doneValue ?? 0 })}
         />
       )}
     </div>

@@ -4,17 +4,17 @@ import type { Ticket } from '@/types'
 
 const ticket: Ticket = {
   id: 1,
-  userMotorcycleId: 1,
+  userEquipmentId: 1,
   catalogSlug: null,
   intervalSlug: null,
   customIntervalId: null,
   operation: 'Vidange moteur',
   status: 'done',
-  targetKm: null,
+  targetValue: null,
   targetDate: null,
-  doneKm: 8000,
+  doneValue: 8000,
   doneAt: '2024-01-15T00:00:00.000Z',
-  customKm: null,
+  customValue: null,
   customDays: null,
   photoBase64: null,
 }
@@ -36,7 +36,7 @@ describe('buildJsonExport', () => {
       {
         operation: 'Vidange moteur',
         doneAt: '2024-01-15T00:00:00.000Z',
-        doneKm: 8000,
+        doneValue: 8000,
         catalogSlug: null,
         intervalSlug: null,
         customIntervalId: null,

@@ -7,7 +7,7 @@ export function buildCsvExport(tickets: Ticket[], t: (key: string, fallback: str
   const rows = tickets.map((tk) => ({
     date: tk.doneAt ? tk.doneAt.slice(0, 10) : '',
     operation: getOperationLabel(tk, t),
-    km: tk.doneKm ?? '',
+    km: tk.doneValue ?? '',
   }))
   return Papa.unparse(rows, { columns: ['date', 'operation', 'km'] })
 }
@@ -17,7 +17,7 @@ export function buildJsonExport(tickets: Ticket[]): string {
   const entries = tickets.map((tk) => ({
     operation: tk.operation,
     doneAt: tk.doneAt,
-    doneKm: tk.doneKm,
+    doneValue: tk.doneValue,
     catalogSlug: tk.catalogSlug,
     intervalSlug: tk.intervalSlug,
     customIntervalId: tk.customIntervalId,

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CatalogSummary } from '@/types'
-import { useAddMotorcycle } from '@/queries/useUserMotorcycles'
+import { useAddEquipment } from '@/queries/useUserEquipment'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import styles from './AddMotoForm.module.css'
@@ -19,7 +19,7 @@ export default function AddMotoForm({ catalogue, onClose }: Props) {
   const [model, setModel] = useState('')
   const [year, setYear] = useState('')
   const [currentKm, setCurrentKm] = useState('')
-  const { mutate: addMoto, isPending, isError } = useAddMotorcycle()
+  const { mutate: addMoto, isPending, isError } = useAddEquipment()
 
   // Cascade filtering: models depend on brand, years depend on brand + model.
   // Case-insensitive comparison lets users type freely without matching catalogue casing exactly.
@@ -56,7 +56,8 @@ export default function AddMotoForm({ catalogue, onClose }: Props) {
         brand: brand.trim(),
         model: model.trim(),
         year: Number(year),
-        currentKm: Number(currentKm),
+        equipmentType: 'motorcycle',
+        currentValue: Number(currentKm),
       },
       { onSuccess: onClose },
     )

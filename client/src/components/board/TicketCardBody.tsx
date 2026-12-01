@@ -18,7 +18,7 @@ interface Props {
 export default function TicketCardBody({ ticket, parts, urgency, kmLabel, daysLabel, doneAtKmLabel }: Props) {
   return (
     <>
-      {ticket.status === 'done' && ticket.doneKm !== null ? (
+      {ticket.status === 'done' && ticket.doneValue !== null ? (
         <div className={styles.badges}>
           <Badge variant="done">{doneAtKmLabel}</Badge>
           <TicketPhotoUpload ticket={ticket} />

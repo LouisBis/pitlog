@@ -6,16 +6,18 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/mocks/server'
 import ImportHistoryDialog from './ImportHistoryDialog'
-import type { UserMotorcycle, Ticket } from '@/types'
+import type { UserEquipment, Ticket } from '@/types'
 
-const moto: UserMotorcycle = {
+const moto: UserEquipment = {
   id: 1,
-  currentKm: 12000,
+  currentValue: 12000,
+  unit: 'km',
   acquiredAt: '2022-01-01T00:00:00.000Z',
-  motorcycleId: 1,
+  equipmentId: 1,
   brand: 'Suzuki',
   model: 'GSF 600 Bandit',
   year: 1997,
+  equipmentType: 'motorcycle',
   isCustom: false,
   catalogSlug: 'suzuki-gsf600-bandit-1995-1999',
   accentColor: null,
@@ -33,7 +35,7 @@ function makeCsvFile(content: string): File {
 describe('ImportHistoryDialog', () => {
   it('walks a CSV through upload → mapping → matching → preview → confirm', async () => {
     server.use(
-      http.post('*/api/v1/user-motorcycles/:id/history/import', () => HttpResponse.json({ created: 1, regenerated: 0 }, { status: 201 })),
+      http.post('*/api/v1/user-equipment/:id/history/import', () => HttpResponse.json({ created: 1, regenerated: 0 }, { status: 201 })),
     )
 
     renderWithClient(

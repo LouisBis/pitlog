@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useUserMotorcycles } from '@/queries/useUserMotorcycles'
+import { useUserEquipment } from '@/queries/useUserEquipment'
 import { useCatalogEntry } from '@/queries/useCatalog'
 import CategorySection from '@/components/reference/CategorySection'
 import TorqueSection from '@/components/reference/TorqueSection'
@@ -16,7 +16,7 @@ export default function ReferencePage() {
   const userMotoId = Number(id)
   const isValidId = Number.isInteger(userMotoId) && userMotoId > 0
 
-  const { data: motos } = useUserMotorcycles()
+  const { data: motos } = useUserEquipment()
   const moto = motos?.find((m) => m.id === userMotoId)
   const { data: entry, isLoading, isError } = useCatalogEntry(moto?.catalogSlug)
 

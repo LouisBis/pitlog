@@ -99,7 +99,7 @@ export const jsonImportSchema = z.array(
     .object({
       operation: z.string().min(1),
       doneAt: z.string().min(1),
-      doneKm: z.number().int().min(0),
+      doneValue: z.number().int().min(0),
       catalogSlug: z.string().nullish(),
       intervalSlug: z.string().nullish(),
       customIntervalId: z.number().int().positive().nullish(),
@@ -108,7 +108,7 @@ export const jsonImportSchema = z.array(
     .transform((e) => ({
       operation: e.operation,
       doneAt: e.doneAt,
-      doneKm: e.doneKm,
+      doneValue: e.doneValue,
       catalogSlug: e.catalogSlug ?? undefined,
       intervalSlug: e.intervalSlug ?? undefined,
       customIntervalId: e.customIntervalId ?? undefined,

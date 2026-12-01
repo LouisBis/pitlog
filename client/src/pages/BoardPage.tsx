@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useUserMotorcycles, useVelocity } from '@/queries/useUserMotorcycles'
+import { useUserEquipment, useVelocity } from '@/queries/useUserEquipment'
 import KanbanBoard from '@/components/board/KanbanBoard'
 import KmUpdateForm from '@/components/board/KmUpdateForm'
 import { getAccentStyle } from '@/lib/accentColors'
@@ -15,7 +15,7 @@ export default function BoardPage() {
   const isValidId = Number.isInteger(userMotoId) && userMotoId > 0
   const [editingKm, setEditingKm] = useState(false)
 
-  const { data: motos, isError } = useUserMotorcycles()
+  const { data: motos, isError } = useUserEquipment()
   const moto = motos?.find((m) => m.id === userMotoId)
   const { data: velocity } = useVelocity(userMotoId)
 
@@ -48,7 +48,7 @@ export default function BoardPage() {
                 {editingKm ? (
                   <KmUpdateForm
                     userMotoId={userMotoId}
-                    currentKm={moto.currentKm}
+                    currentKm={moto.currentValue}
                     onClose={() => setEditingKm(false)}
                   />
                 ) : (
@@ -58,7 +58,7 @@ export default function BoardPage() {
                     onClick={() => setEditingKm(true)}
                     title={t('km_update.label')}
                   >
-                    {t('common.km', { count: moto.currentKm })}
+                    {t('common.km', { count: moto.currentValue })}
                   </button>
                 )}
               </>
@@ -86,8 +86,8 @@ export default function BoardPage() {
       {moto && (
         <KanbanBoard
           userMotoId={userMotoId}
-          currentKm={moto.currentKm}
-          kmPerDay={velocity?.kmPerDay ?? null}
+          currentKm={moto.currentValue}
+          kmPerDay={velocity?.valuePerDay ?? null}
           isCustom={moto.isCustom}
         />
       )}

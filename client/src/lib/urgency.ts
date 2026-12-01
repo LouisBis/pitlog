@@ -24,8 +24,8 @@ export function getUrgency(ticket: Ticket, currentKm: number, kmPerDay?: number 
 
   let urgency: Urgency = 'ok'
 
-  if (ticket.targetKm !== null) {
-    const remaining = ticket.targetKm - currentKm
+  if (ticket.targetValue !== null) {
+    const remaining = ticket.targetValue - currentKm
     if (remaining <= 200) urgency = maxUrgency(urgency, 'urgent')
     else if (remaining <= 500) urgency = maxUrgency(urgency, 'warning')
 
@@ -46,13 +46,13 @@ export function getUrgency(ticket: Ticket, currentKm: number, kmPerDay?: number 
 
 /** Returns km remaining until the ticket is due, or null if not applicable. */
 export function getKmRemaining(ticket: Ticket, currentKm: number): number | null {
-  if (ticket.status === 'done' || ticket.targetKm === null) return null
-  return ticket.targetKm - currentKm
+  if (ticket.status === 'done' || ticket.targetValue === null) return null
+  return ticket.targetValue - currentKm
 }
 
 /** Returns the estimated number of days until due based on velocity, or null if not computable. */
 export function getEstimatedDays(ticket: Ticket, currentKm: number, kmPerDay: number): number | null {
-  if (ticket.status === 'done' || ticket.targetKm === null || kmPerDay <= 0) return null
-  const days = Math.round((ticket.targetKm - currentKm) / kmPerDay)
+  if (ticket.status === 'done' || ticket.targetValue === null || kmPerDay <= 0) return null
+  const days = Math.round((ticket.targetValue - currentKm) / kmPerDay)
   return days <= 0 ? null : days
 }

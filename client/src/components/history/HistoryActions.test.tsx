@@ -5,16 +5,18 @@ import userEvent from '@testing-library/user-event'
 import { QueryClientProvider, QueryClient } from '@tanstack/react-query'
 import HistoryActions from './HistoryActions'
 import * as historyExport from '@/lib/historyExport'
-import type { UserMotorcycle, Ticket } from '@/types'
+import type { UserEquipment, Ticket } from '@/types'
 
-const moto: UserMotorcycle = {
+const moto: UserEquipment = {
   id: 1,
-  currentKm: 12000,
+  currentValue: 12000,
+  unit: 'km',
   acquiredAt: '2022-01-01T00:00:00.000Z',
-  motorcycleId: 1,
+  equipmentId: 1,
   brand: 'Suzuki',
   model: 'GSF 600 Bandit',
   year: 1997,
+  equipmentType: 'motorcycle',
   isCustom: false,
   catalogSlug: 'suzuki-gsf600-bandit-1995-1999',
   accentColor: null,

@@ -1,16 +1,18 @@
 import { describe, it, expect } from 'vitest'
 import { getAccentStyle } from './accentColors'
-import type { UserMotorcycle } from '@/types'
+import type { UserEquipment } from '@/types'
 
-function makeMoto(overrides: Partial<UserMotorcycle>): UserMotorcycle {
+function makeMoto(overrides: Partial<UserEquipment>): UserEquipment {
   return {
     id: 1,
-    currentKm: 1000,
+    currentValue: 1000,
+    unit: 'km',
     acquiredAt: '2024-01-01T00:00:00.000Z',
-    motorcycleId: 1,
+    equipmentId: 1,
     brand: 'Honda',
     model: 'CB500',
     year: 2020,
+    equipmentType: 'motorcycle',
     isCustom: false,
     catalogSlug: 'honda-cb500-2020',
     accentColor: null,

@@ -32,7 +32,7 @@ export default function PreviewStep({ entries, skipped, isPending, isError, onCo
       <ul className={styles.list}>
         {entries.map((e, i) => (
           <li key={i}>
-            {e.doneAt.slice(0, 10)} — {e.operation} — {e.doneKm} km
+            {e.doneAt.slice(0, 10)} — {e.operation} — {e.doneValue} km
           </li>
         ))}
       </ul>

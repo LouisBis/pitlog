@@ -3,13 +3,13 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { TrashIcon, MotorcycleIcon } from '@phosphor-icons/react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useUserMotorcycles, useDeleteMotorcycle } from '@/queries/useUserMotorcycles'
+import { useUserEquipment, useDeleteEquipment } from '@/queries/useUserEquipment'
 import { useCatalogSummaries } from '@/queries/useCatalog'
 import AddMotoForm from '@/components/AddMotoForm'
 import AccentColorPicker from '@/components/AccentColorPicker'
 import { Button } from '@/components/ui/Button'
 import { Skeleton } from '@/components/ui/Skeleton'
-import type { UserMotorcycle } from '@/types'
+import type { UserEquipment } from '@/types'
 import styles from './SelectMotoPage.module.css'
 
 function MotoCardSkeleton() {
@@ -35,10 +35,10 @@ function MotoCardSkeleton() {
   )
 }
 
-function MotoCard({ moto, onSelect }: { moto: UserMotorcycle; onSelect: () => void }) {
+function MotoCard({ moto, onSelect }: { moto: UserEquipment; onSelect: () => void }) {
   const { t } = useTranslation()
   const [confirming, setConfirming] = useState(false)
-  const { mutate: deleteMoto, isPending } = useDeleteMotorcycle()
+  const { mutate: deleteMoto, isPending } = useDeleteEquipment()
 
   return (
     <div
@@ -54,7 +54,7 @@ function MotoCard({ moto, onSelect }: { moto: UserMotorcycle; onSelect: () => vo
           <h2 className={styles.model}>{moto.model}</h2>
           <div className={styles.badges}>
             <span className={styles.badgeYear}>{moto.year}</span>
-            <span className={styles.badgeKm}>{t('common.km', { count: moto.currentKm })}</span>
+            <span className={styles.badgeKm}>{t('common.km', { count: moto.currentValue })}</span>
           </div>
           <div className={styles.accentRow}>
             <AccentColorPicker moto={moto} />
@@ -92,7 +92,7 @@ export default function SelectMotoPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [showForm, setShowForm] = useState(false)
-  const { data: motos, isLoading, isError } = useUserMotorcycles()
+  const { data: motos, isLoading, isError } = useUserEquipment()
   const { data: catalogue = [] } = useCatalogSummaries()
 
   const isEmpty = !isLoading && !isError && motos?.length === 0

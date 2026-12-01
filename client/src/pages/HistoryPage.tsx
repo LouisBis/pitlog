@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useUserMotorcycles } from '@/queries/useUserMotorcycles'
+import { useUserEquipment } from '@/queries/useUserEquipment'
 import { useTickets } from '@/queries/useTickets'
 import { useTicketParts } from '@/queries/useTicketParts'
 import { Badge } from '@/components/ui/Badge'
@@ -27,7 +27,7 @@ function HistoryRow({ ticket }: { ticket: Ticket }) {
       <div className={styles.rowMain}>
         <span className={styles.operation}>{getOperationLabel(ticket, t)}</span>
         <div className={styles.meta}>
-          {ticket.doneKm !== null && <Badge variant="done">{t('ticket.done.at_km', { count: ticket.doneKm })}</Badge>}
+          {ticket.doneValue !== null && <Badge variant="done">{t('ticket.done.at_km', { count: ticket.doneValue })}</Badge>}
           {ticket.doneAt && <span className={styles.date}>{DATE_FORMAT.format(new Date(ticket.doneAt))}</span>}
           {ticket.photoBase64 && <TicketPhotoThumbnail photoBase64={ticket.photoBase64} />}
         </div>
@@ -64,7 +64,7 @@ export default function HistoryPage() {
   const userMotoId = Number(id)
   const isValidId = Number.isInteger(userMotoId) && userMotoId > 0
 
-  const { data: motos } = useUserMotorcycles()
+  const { data: motos } = useUserEquipment()
   const moto = motos?.find((m) => m.id === userMotoId)
   const { data: tickets, isLoading, isError } = useTickets(userMotoId)
 
