@@ -16,7 +16,7 @@ Two options were considered:
 
 ## Decision
 
-Use **Option B**. The `Generic / Standard` catalogue entry is inserted by the seed script alongside real models. The `POST /api/v1/user-equipment` route detects `is_custom = true` and calls `findGenericIntervals()` instead of the motorcycle's own catalogue intervals.
+Use **Option B**. The `Generic / Standard` catalogue entry (slug `generic-standard`) is inserted by the seed script alongside real models. The `POST /api/v1/user-equipment` route detects `isCustom = true` and resolves `effectiveSlug` to `'generic-standard'` instead of the motorcycle's own catalogue slug, then loads that entry's intervals the same way it would a real model's.
 
 The generic intervals are intentionally conservative (oil every 5 000 km, chain lube every 500 km, brake fluid every 2 years) — reasonable defaults for most road motorcycles.
 
@@ -31,5 +31,5 @@ The generic template is a V1 stopgap. In V1.2, `interval_overrides` and `custom_
 ## Consequences
 
 - The `Generic / Standard` entry must always be present in the DB. A fresh seed creates it; wiping the volume and reseeding restores it.
-- `findGenericIntervals()` in `userMotorcycles.ts` looks up the entry by `brand = 'Generic'` and `model = 'Standard'`. If the entry is missing (e.g. partial DB reset), custom motos are created with an empty board — degraded but not broken.
+- `server/src/routes/userEquipment.ts` resolves the `generic-standard` slug and calls `loadCatalogEntry()` on it. If the entry is missing (e.g. partial DB reset), custom motorcycles are created with an empty board — degraded but not broken.
 - The `import-intervals` endpoint still returns 422 for custom motos: it looks for catalogue intervals on the motorcycle's own entry, which has none. This is intentional — the import button is only shown for catalogue motos.
