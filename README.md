@@ -127,7 +127,7 @@ A few deliberate choices worth noting:
 - **Versioned JSON catalog** — service intervals and torque specs live in `catalog/` as plain JSON files, versioned with the code. Adding a new model is a PR, not a database migration. The server loads them at startup via `CATALOG_PATH`; user overrides are stored in `interval_overrides`.
 - **MSW for the demo** — no backend on GitHub Pages. MSW intercepts fetch calls at the service worker level and returns realistic stateful mock data. [docs/adr/](docs/adr/)
 
-Full decision log: [docs/adr/](docs/adr/) (ADR-001 to ADR-013)
+Full decision log: [docs/adr/](docs/adr/) (ADR-001 to ADR-014)
 
 ## Stack
 
@@ -156,7 +156,7 @@ pitlog/
   client/     # React + TypeScript
   server/     # Express + Node.js
   docs/
-    adr/      # Architecture Decision Records (ADR-001 to ADR-013)
+    adr/      # Architecture Decision Records (ADR-001 to ADR-014)
 ```
 
 ## Getting started
