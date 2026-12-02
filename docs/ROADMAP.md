@@ -11,7 +11,7 @@ Three chantiers, each its own spec → plan → implementation cycle. First one 
 
 - ✅ **Equipment types & units** — `motorcycle`/`tractor`/`bike`/`other`, unit of measurement (km/hours/none), full rename off motorcycle-only vocabulary. The motorcycle catalog (brand/model JSON, torque specs) is untouched, reserved for `motorcycle` only. See [ADR-014](adr/014-equipment-generalization.md).
 - ⬜ **Catalog category taxonomy for non-motorcycle types** — mostly moot per ADR-014's "why the catalog boundary" section: the catalog isn't being extended to new types, so there's no taxonomy left to generalize. Revisit only if that boundary decision changes.
-- ⬜ **Kanban vs. list view** — is the kanban board the right visualization for every equipment type, or should a simpler list view exist alongside it for low-maintenance equipment (a bike's occasional chain lube doesn't need a part-ordered column)? To be brainstormed.
+- ⬜ **Kanban vs. list view** — is the kanban board the right visualization for every equipment type, or should a simpler list view exist alongside it for low-maintenance equipment (a bike's occasional chain lube doesn't need a part-ordered column)? To be brainstormed. Bundles in **light mode for the DS** (moved from the backlog below) — a UI-wide pass is the natural place to add the toggle, since the DS tokens are already structured for it.
 
 ---
 
@@ -34,7 +34,6 @@ NLP chat for diagnostic assistance. Runs on the existing single-user architectur
 - **Odometer milestones** — alert at 10k, 25k, 50k km (special badge, milestone in history)
 - **Admin reminders** — MOT, insurance, tax disc (not just mechanical)
 - **Public API** — for future integrations (OBD2 readers, dealer systems)
-- **Dark / light mode** — theme toggle (DS tokens already structured for this)
 - **Cost tracking** — a cross-cutting cost concept on tickets, with spending graphs over time. Raised and deliberately deferred during the import/export history brainstorm — no cost field exists anywhere in the data model today. Needs its own brainstorm: how cost attaches to a ticket/part, how it aggregates for a graph, and separately whether invoice-scanning (OCR a receipt into a draft ticket) is in scope or a distinct idea — scanning creates tickets, which is a different kind of feature than recording a cost on one that already exists.
 
 ---
