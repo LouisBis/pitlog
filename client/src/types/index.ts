@@ -89,7 +89,7 @@ export interface Ticket {
   catalogSlug: string | null
   /** Slug of the catalog interval this ticket tracks. */
   intervalSlug: string | null
-  /** Set for custom motorcycle tickets. */
+  /** Set for custom equipment tickets. */
   customIntervalId: number | null
   operation: string
   status: TicketStatus

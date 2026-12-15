@@ -3,7 +3,7 @@ import { api } from '@/lib/api'
 import log from '@/lib/logger'
 import type { HistoryImportEntry } from '@/types'
 
-/** Bulk-imports history entries for a motorcycle and refreshes its ticket list. */
+/** Bulk-imports history entries for a piece of equipment and refreshes its ticket list. */
 export const useImportHistory = (userEquipmentId: number) => {
   const queryClient = useQueryClient()
   return useMutation({

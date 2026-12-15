@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { TrashIcon, MotorcycleIcon } from '@phosphor-icons/react'
+import { TrashIcon, WrenchIcon } from '@phosphor-icons/react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useUserEquipment, useDeleteEquipment } from '@/queries/useUserEquipment'
 import { useCatalogSummaries } from '@/queries/useCatalog'
@@ -10,9 +10,9 @@ import AccentColorPicker from '@/components/AccentColorPicker'
 import { Button } from '@/components/ui/Button'
 import { Skeleton } from '@/components/ui/Skeleton'
 import type { UserEquipment } from '@/types'
-import styles from './SelectMotoPage.module.css'
+import styles from './SelectEquipmentPage.module.css'
 
-function MotoCardSkeleton() {
+function EquipmentCardSkeleton() {
   return (
     <div className={styles.card} style={{ pointerEvents: 'none' }}>
       <div className={styles.cardInner}>
@@ -35,10 +35,10 @@ function MotoCardSkeleton() {
   )
 }
 
-function MotoCard({ moto, onSelect }: { moto: UserEquipment; onSelect: () => void }) {
+function EquipmentCard({ equipment, onSelect }: { equipment: UserEquipment; onSelect: () => void }) {
   const { t } = useTranslation()
   const [confirming, setConfirming] = useState(false)
-  const { mutate: deleteMoto, isPending } = useDeleteEquipment()
+  const { mutate: deleteEquipment, isPending } = useDeleteEquipment()
 
   return (
     <div
@@ -50,14 +50,14 @@ function MotoCard({ moto, onSelect }: { moto: UserEquipment; onSelect: () => voi
     >
       <div className={styles.cardInner}>
         <div>
-          <p className={styles.brand}>{moto.brand}</p>
-          <h2 className={styles.model}>{moto.model}</h2>
+          <p className={styles.brand}>{equipment.brand}</p>
+          <h2 className={styles.model}>{equipment.model}</h2>
           <div className={styles.badges}>
-            <span className={styles.badgeYear}>{moto.year}</span>
-            <span className={styles.badgeKm}>{t('common.km', { count: moto.currentValue })}</span>
+            <span className={styles.badgeYear}>{equipment.year}</span>
+            <span className={styles.badgeKm}>{t('common.km', { count: equipment.currentValue })}</span>
           </div>
           <div className={styles.accentRow}>
-            <AccentColorPicker moto={moto} />
+            <AccentColorPicker equipment={equipment} />
           </div>
         </div>
         <span className={styles.arrow}>→</span>
@@ -65,7 +65,7 @@ function MotoCard({ moto, onSelect }: { moto: UserEquipment; onSelect: () => voi
       {confirming ? (
         <div className={styles.deleteConfirm} onClick={(e) => e.stopPropagation()}>
           <span className={styles.deleteConfirmText}>{t('garage.delete_confirm')}</span>
-          <button className={styles.deleteConfirmYes} onClick={() => deleteMoto(moto.id)} disabled={isPending}>
+          <button className={styles.deleteConfirmYes} onClick={() => deleteEquipment(equipment.id)} disabled={isPending}>
             {t('garage.delete_yes')}
           </button>
           <button className={styles.deleteConfirmNo} onClick={() => setConfirming(false)}>
@@ -88,14 +88,15 @@ function MotoCard({ moto, onSelect }: { moto: UserEquipment; onSelect: () => voi
   )
 }
 
-export default function SelectMotoPage() {
+/** Garage page: lists the user's equipment and lets them add or remove one. */
+export default function SelectEquipmentPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [showForm, setShowForm] = useState(false)
-  const { data: motos, isLoading, isError } = useUserEquipment()
+  const { data: equipmentList, isLoading, isError } = useUserEquipment()
   const { data: catalogue = [] } = useCatalogSummaries()
 
-  const isEmpty = !isLoading && !isError && motos?.length === 0
+  const isEmpty = !isLoading && !isError && equipmentList?.length === 0
 
   return (
     <div className={styles.page}>
@@ -132,9 +133,9 @@ export default function SelectMotoPage() {
 
         {isLoading && (
           <div className={styles.list}>
-            <MotoCardSkeleton />
-            <MotoCardSkeleton />
-            <MotoCardSkeleton />
+            <EquipmentCardSkeleton />
+            <EquipmentCardSkeleton />
+            <EquipmentCardSkeleton />
           </div>
         )}
         {isError && <p className={styles.error}>{t('common.error.loading')}</p>}
@@ -149,7 +150,7 @@ export default function SelectMotoPage() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25 }}
             >
-              <MotorcycleIcon size={64} weight="thin" className={styles.emptyIcon} />
+              <WrenchIcon size={64} weight="thin" className={styles.emptyIcon} />
               <p className={styles.emptyTitle}>{t('garage.empty_state.title')}</p>
               <p className={styles.emptySubtitle}>{t('garage.empty_state.subtitle')}</p>
               <Button onClick={() => setShowForm(true)}>{t('garage.add')}</Button>
@@ -157,9 +158,9 @@ export default function SelectMotoPage() {
           ) : (
             <motion.div key="list" className={styles.list}>
               <AnimatePresence>
-                {motos?.map((moto, index) => (
+                {equipmentList?.map((equipment, index) => (
                   <motion.div
-                    key={moto.id}
+                    key={equipment.id}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{
@@ -173,7 +174,7 @@ export default function SelectMotoPage() {
                       ease: 'easeOut',
                     }}
                   >
-                    <MotoCard moto={moto} onSelect={() => navigate(`/board/${moto.id}`)} />
+                    <EquipmentCard equipment={equipment} onSelect={() => navigate(`/board/${equipment.id}`)} />
                   </motion.div>
                 ))}
               </AnimatePresence>

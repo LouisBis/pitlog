@@ -20,7 +20,7 @@ import TicketCard from './TicketCard'
 import styles from './KanbanBoard.module.css'
 
 interface Props {
-  userMotoId: number
+  userEquipmentId: number
   /** Current value reading, forwarded to each ticket for urgency computation. */
   currentValue: number
   /** value/day velocity estimate — null when not enough history exists. */
@@ -40,7 +40,7 @@ const ALLOWED_TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {
 }
 
 /** Full kanban board with drag-and-drop, optimistic status updates, and empty-state import. */
-export default function KanbanBoard({ userMotoId, currentValue, valuePerDay, unit, isCustom }: Props) {
+export default function KanbanBoard({ userEquipmentId, currentValue, valuePerDay, unit, isCustom }: Props) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [activeTicket, setActiveTicket] = useState<Ticket | null>(null)
@@ -57,9 +57,9 @@ export default function KanbanBoard({ userMotoId, currentValue, valuePerDay, uni
     }),
   )
 
-  const { data: tickets, isLoading, isError } = useTickets(userMotoId)
-  const { mutate: patchStatus } = usePatchTicketStatus(userMotoId)
-  const { mutate: importIntervals, isPending: isImporting } = useImportIntervals(userMotoId)
+  const { data: tickets, isLoading, isError } = useTickets(userEquipmentId)
+  const { mutate: patchStatus } = usePatchTicketStatus(userEquipmentId)
+  const { mutate: importIntervals, isPending: isImporting } = useImportIntervals(userEquipmentId)
 
   const byStatus = useMemo(
     () =>
@@ -132,7 +132,7 @@ export default function KanbanBoard({ userMotoId, currentValue, valuePerDay, uni
               currentValue={currentValue}
               valuePerDay={valuePerDay}
               unit={unit}
-              userMotoId={userMotoId}
+              userEquipmentId={userEquipmentId}
               forceEditId={forceEditId}
               onForceEditDone={() => setForceEditId(null)}
               justDoneId={justDoneId}

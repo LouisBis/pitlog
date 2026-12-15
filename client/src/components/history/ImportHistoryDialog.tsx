@@ -15,7 +15,7 @@ import styles from './ImportHistoryDialog.module.css'
 interface Props {
   open: boolean
   onOpenChange: (open: boolean) => void
-  moto: UserEquipment
+  equipment: UserEquipment
   existingTickets: Ticket[]
 }
 
@@ -26,25 +26,25 @@ type Step =
   | { name: 'preview'; entries: HistoryImportEntry[]; skipped: MappedRow[] }
 
 /** Multi-step wizard: upload a CSV (map columns, match intervals) or a Pitlog JSON export, preview, confirm. */
-export default function ImportHistoryDialog({ open, onOpenChange, moto, existingTickets }: Props) {
+export default function ImportHistoryDialog({ open, onOpenChange, equipment, existingTickets }: Props) {
   const { t } = useTranslation()
   const [step, setStep] = useState<Step>({ name: 'upload' })
   const [uploadError, setUploadError] = useState<string | null>(null)
-  const { data: catalogEntry } = useCatalogEntry(moto.catalogSlug)
-  const { mutate: importHistory, isPending, isError } = useImportHistory(moto.id)
+  const { data: catalogEntry } = useCatalogEntry(equipment.catalogSlug)
+  const { mutate: importHistory, isPending, isError } = useImportHistory(equipment.id)
 
   const candidates = useMemo<IntervalCandidate[]>(() => {
-    if (moto.catalogSlug && catalogEntry) {
+    if (equipment.catalogSlug && catalogEntry) {
       return catalogEntry.categories
         .flatMap((c) => c.intervals)
-        .map((i) => ({ label: getOperationLabel(i, t), catalogSlug: moto.catalogSlug!, intervalSlug: i.slug }))
+        .map((i) => ({ label: getOperationLabel(i, t), catalogSlug: equipment.catalogSlug!, intervalSlug: i.slug }))
     }
     const seen = new Map<number, string>()
     for (const tk of existingTickets) {
       if (tk.customIntervalId !== null) seen.set(tk.customIntervalId, tk.operation)
     }
     return [...seen.entries()].map(([customIntervalId, label]) => ({ label, customIntervalId }))
-  }, [moto.catalogSlug, catalogEntry, existingTickets, t])
+  }, [equipment.catalogSlug, catalogEntry, existingTickets, t])
 
   const reset = () => {
     setStep({ name: 'upload' })
@@ -86,7 +86,7 @@ export default function ImportHistoryDialog({ open, onOpenChange, moto, existing
           <PreviewStep
             entries={step.entries}
             skipped={step.skipped}
-            unit={moto.unit}
+            unit={equipment.unit}
             isPending={isPending}
             isError={isError}
             onConfirm={() => handleConfirm(step.entries)}

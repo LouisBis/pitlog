@@ -8,7 +8,7 @@
     "value_hours": "{{count, number}} heures"
   },
   "nav": {
-    "back_to_garage": "← Mes motos",
+    "back_to_garage": "← Mon garage",
     "back_to_board": "← Tableau de bord",
     "back_to_home": "← Retour à l'accueil",
     "history": "Historique",
@@ -56,15 +56,15 @@
   },
   "garage": {
     "title": "Mon garage",
-    "subtitle": "Sélectionne une moto pour accéder à son tableau de bord.",
+    "subtitle": "Sélectionne un équipement pour accéder à son tableau de bord.",
     "tagline": "Journal de bord de tes révisions",
-    "empty": "Aucune moto enregistrée.",
+    "empty": "Aucun équipement enregistré.",
     "empty_state": {
       "title": "Ton garage est vide",
       "subtitle": "Ajoute ton premier équipement pour commencer à suivre tes entretiens"
     },
-    "add": "Ajouter une moto",
-    "delete": "Supprimer cette moto",
+    "add": "Ajouter un équipement",
+    "delete": "Supprimer cet équipement",
     "delete_confirm": "Supprimer définitivement ?",
     "delete_yes": "Oui, supprimer",
     "delete_no": "Annuler",
@@ -81,15 +81,14 @@
       "brand_fixed": "Couleur de la marque"
     }
   },
-  "add_moto": {
-    "title": "Ajouter une moto",
+  "add_equipment": {
+    "title": "Ajouter un équipement",
     "brand": "Marque",
     "model": "Modèle",
     "year": "Année",
-    "current_km": "Kilométrage actuel",
     "submit": "Ajouter",
     "cancel": "Annuler",
-    "error": "Erreur lors de l'ajout de la moto.",
+    "error": "Erreur lors de l'ajout de l'équipement.",
     "type": {
       "motorcycle": "Moto",
       "tractor": "Tracteur",

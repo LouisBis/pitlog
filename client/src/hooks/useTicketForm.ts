@@ -24,12 +24,12 @@ function fromTicket(ticket: Ticket): FormState {
 
 /** Manages the edit form state and submission logic for a ticket.
  *  Handles the two-step save: ticket fields first, then recurrence interval. */
-export function useTicketForm(ticket: Ticket, userMotoId: number, onClose: () => void) {
+export function useTicketForm(ticket: Ticket, userEquipmentId: number, onClose: () => void) {
   const [form, setForm] = useState<FormState>(() => fromTicket(ticket))
 
   // --- Mutations ---
-  const { mutate: patchInterval, isPending: isPatchingInterval } = usePatchTicketInterval(userMotoId)
-  const { mutate: updateTicket, isPending: isUpdating } = useUpdateTicket(userMotoId)
+  const { mutate: patchInterval, isPending: isPatchingInterval } = usePatchTicketInterval(userEquipmentId)
+  const { mutate: updateTicket, isPending: isUpdating } = useUpdateTicket(userEquipmentId)
 
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((prev) => ({ ...prev, [key]: value }))

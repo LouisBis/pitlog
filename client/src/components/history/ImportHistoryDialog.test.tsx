@@ -8,7 +8,7 @@ import { server } from '@/mocks/server'
 import ImportHistoryDialog from './ImportHistoryDialog'
 import type { UserEquipment, Ticket } from '@/types'
 
-const moto: UserEquipment = {
+const equipment: UserEquipment = {
   id: 1,
   currentValue: 12000,
   unit: 'km',
@@ -39,7 +39,7 @@ describe('ImportHistoryDialog', () => {
     )
 
     renderWithClient(
-      <ImportHistoryDialog open onOpenChange={() => {}} moto={moto} existingTickets={[] as Ticket[]} />,
+      <ImportHistoryDialog open onOpenChange={() => {}} equipment={equipment} existingTickets={[] as Ticket[]} />,
     )
 
     const file = makeCsvFile('Date,Opération,Kilométrage\n2024-01-15,Réparation guidon,9000\n')

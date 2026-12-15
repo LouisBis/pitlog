@@ -48,7 +48,7 @@
   color: var(--color-text-muted);
 }
 
-.motoName {
+.equipmentName {
   color: var(--color-text-secondary);
   font-weight: var(--weight-medium);
 }

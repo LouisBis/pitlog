@@ -37,7 +37,7 @@ function renderCard(unit: Unit, ticketOverrides: Partial<Ticket> = {}) {
       currentValue={1000}
       valuePerDay={null}
       unit={unit}
-      userMotoId={1}
+      userEquipmentId={1}
     />,
   )
 }
