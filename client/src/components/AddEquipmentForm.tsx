@@ -56,7 +56,7 @@ export default function AddEquipmentForm({ catalogue, onClose }: Props) {
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
-      <h2 className={styles.title}>{t('add_moto.title')}</h2>
+      <h2 className={styles.title}>{t('add_equipment.title')}</h2>
 
       <div className={styles.fields}>
         <Select
@@ -68,13 +68,13 @@ export default function AddEquipmentForm({ catalogue, onClose }: Props) {
         >
           {EQUIPMENT_TYPE_OPTIONS.map((type) => (
             <option key={type} value={type}>
-              {t(`add_moto.type.${type}`)}
+              {t(`add_equipment.type.${type}`)}
             </option>
           ))}
         </Select>
 
         <Input
-          placeholder={t('add_moto.brand')}
+          placeholder={t('add_equipment.brand')}
           value={form.brand}
           onChange={(e) => setBrand(e.target.value)}
           list={isMotorcycle ? 'brand-list' : undefined}
@@ -89,7 +89,7 @@ export default function AddEquipmentForm({ catalogue, onClose }: Props) {
         )}
 
         <Input
-          placeholder={t('add_moto.model')}
+          placeholder={t('add_equipment.model')}
           value={form.model}
           onChange={(e) => setModel(e.target.value)}
           list={isMotorcycle ? 'model-list' : undefined}
@@ -103,7 +103,7 @@ export default function AddEquipmentForm({ catalogue, onClose }: Props) {
         )}
 
         <Input
-          placeholder={t('add_moto.year')}
+          placeholder={t('add_equipment.year')}
           value={form.year}
           onChange={(e) => set('year', e.target.value)}
           list={isMotorcycle ? 'year-list' : undefined}
@@ -120,7 +120,7 @@ export default function AddEquipmentForm({ catalogue, onClose }: Props) {
           <Select value={form.unit} onChange={(e) => set('unit', e.target.value as Unit)}>
             {UNIT_OPTIONS.map((u) => (
               <option key={u} value={u}>
-                {t(`add_moto.unit.${u}`)}
+                {t(`add_equipment.unit.${u}`)}
               </option>
             ))}
           </Select>
@@ -129,7 +129,7 @@ export default function AddEquipmentForm({ catalogue, onClose }: Props) {
         {resolvedUnit !== 'none' && (
           <Input
             type="number"
-            placeholder={t(`add_moto.current_value.${resolvedUnit}`)}
+            placeholder={t(`add_equipment.current_value.${resolvedUnit}`)}
             value={form.currentValue}
             onChange={(e) => set('currentValue', e.target.value)}
             min={0}
@@ -137,14 +137,14 @@ export default function AddEquipmentForm({ catalogue, onClose }: Props) {
         )}
       </div>
 
-      {isError && <p className={styles.error}>{t('add_moto.error')}</p>}
+      {isError && <p className={styles.error}>{t('add_equipment.error')}</p>}
 
       <div className={styles.actions}>
         <Button type="submit" disabled={!isValid || isPending}>
-          {t('add_moto.submit')}
+          {t('add_equipment.submit')}
         </Button>
         <Button variant="ghost" type="button" onClick={onClose}>
-          {t('add_moto.cancel')}
+          {t('add_equipment.cancel')}
         </Button>
       </div>
     </form>

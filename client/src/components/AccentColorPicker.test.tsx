@@ -8,7 +8,7 @@ import { server } from '@/mocks/server'
 import AccentColorPicker from './AccentColorPicker'
 import type { UserEquipment } from '@/types'
 
-const customMoto: UserEquipment = {
+const customEquipment: UserEquipment = {
   id: 1,
   currentValue: 1000,
   unit: 'km',
@@ -23,8 +23,8 @@ const customMoto: UserEquipment = {
   accentColor: null,
 }
 
-const catalogMoto: UserEquipment = {
-  ...customMoto,
+const catalogEquipment: UserEquipment = {
+  ...customEquipment,
   id: 2,
   brand: 'Honda',
   isCustom: false,
@@ -37,15 +37,15 @@ function renderWithClient(ui: React.ReactElement) {
 }
 
 describe('AccentColorPicker', () => {
-  it('renders 8 swatches for a custom motorcycle, none pre-selected', () => {
-    renderWithClient(<AccentColorPicker moto={customMoto} />)
+  it('renders 8 swatches for custom equipment, none pre-selected', () => {
+    renderWithClient(<AccentColorPicker equipment={customEquipment} />)
     const swatches = screen.getAllByRole('button')
     expect(swatches).toHaveLength(8)
     expect(swatches.every((s) => s.getAttribute('aria-pressed') === 'false')).toBe(true)
   })
 
-  it('marks the motorcycle\'s chosen swatch as selected', () => {
-    renderWithClient(<AccentColorPicker moto={{ ...customMoto, accentColor: 'purple' }} />)
+  it('marks the equipment\'s chosen swatch as selected', () => {
+    renderWithClient(<AccentColorPicker equipment={{ ...customEquipment, accentColor: 'purple' }} />)
     expect(screen.getByRole('button', { name: 'Couleur : Violet' })).toHaveAttribute('aria-pressed', 'true')
   })
 
@@ -55,18 +55,18 @@ describe('AccentColorPicker', () => {
         HttpResponse.json({ id: 1, accentColor: 'blue' }),
       ),
     )
-    renderWithClient(<AccentColorPicker moto={customMoto} />)
+    renderWithClient(<AccentColorPicker equipment={customEquipment} />)
     await userEvent.click(screen.getByRole('button', { name: 'Couleur : Bleu' }))
     // No crash / error surfaced — the optimistic update + mutation round-trip succeeded.
   })
 
-  it('renders a single static dot for a catalog motorcycle, no buttons', () => {
-    renderWithClient(<AccentColorPicker moto={catalogMoto} />)
+  it('renders a single static dot for catalog equipment, no buttons', () => {
+    renderWithClient(<AccentColorPicker equipment={catalogEquipment} />)
     expect(screen.queryAllByRole('button')).toHaveLength(0)
   })
 
-  it('renders nothing for a catalog motorcycle with no brand mapping', () => {
-    renderWithClient(<AccentColorPicker moto={{ ...catalogMoto, brand: 'Ducati' }} />)
+  it('renders nothing for catalog equipment with no brand mapping', () => {
+    renderWithClient(<AccentColorPicker equipment={{ ...catalogEquipment, brand: 'Ducati' }} />)
     expect(screen.queryAllByRole('button')).toHaveLength(0)
     expect(document.querySelector('span')).toBeNull()
   })

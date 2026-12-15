@@ -11,26 +11,26 @@ export default function BoardPage() {
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const userMotoId = Number(id)
-  const isValidId = Number.isInteger(userMotoId) && userMotoId > 0
+  const userEquipmentId = Number(id)
+  const isValidId = Number.isInteger(userEquipmentId) && userEquipmentId > 0
   const [editingKm, setEditingKm] = useState(false)
 
-  const { data: motos, isError } = useUserEquipment()
-  const moto = motos?.find((m) => m.id === userMotoId)
-  const { data: velocity } = useVelocity(userMotoId)
+  const { data: equipmentList, isError } = useUserEquipment()
+  const equipment = equipmentList?.find((e) => e.id === userEquipmentId)
+  const { data: velocity } = useVelocity(userEquipmentId)
 
   useEffect(() => {
     if (!isValidId) navigate('/', { replace: true })
   }, [isValidId, navigate])
 
   useEffect(() => {
-    if (motos && !moto) navigate('/', { replace: true })
-  }, [motos, moto, navigate])
+    if (equipmentList && !equipment) navigate('/', { replace: true })
+  }, [equipmentList, equipment, navigate])
 
   if (!isValidId) return null
 
   return (
-    <div className={styles.page} style={moto ? getAccentStyle(moto) : undefined}>
+    <div className={styles.page} style={equipment ? getAccentStyle(equipment) : undefined}>
       <header className={styles.header}>
         <div className={styles.identity}>
           <span className={styles.logo}>Pitlog</span>
@@ -38,20 +38,20 @@ export default function BoardPage() {
             <button type="button" className={styles.back} onClick={() => navigate('/garage')}>
               {t('nav.back_to_garage')}
             </button>
-            {moto && (
+            {equipment && (
               <>
                 <span className={styles.separator}>·</span>
-                <span className={styles.motoName}>
-                  {moto.brand} {moto.model}
+                <span className={styles.equipmentName}>
+                  {equipment.brand} {equipment.model}
                 </span>
-                {moto.unit !== 'none' && (
+                {equipment.unit !== 'none' && (
                   <>
                     <span className={styles.separator}>·</span>
                     {editingKm ? (
                       <KmUpdateForm
-                        userMotoId={userMotoId}
-                        currentValue={moto.currentValue}
-                        unit={moto.unit}
+                        userEquipmentId={userEquipmentId}
+                        currentValue={equipment.currentValue}
+                        unit={equipment.unit}
                         onClose={() => setEditingKm(false)}
                       />
                     ) : (
@@ -61,25 +61,25 @@ export default function BoardPage() {
                         onClick={() => setEditingKm(true)}
                         title={t('km_update.label')}
                       >
-                        {t('common.value', { count: moto.currentValue, context: moto.unit })}
+                        {t('common.value', { count: equipment.currentValue, context: equipment.unit })}
                       </button>
                     )}
                   </>
                 )}
               </>
             )}
-            {moto && (
+            {equipment && (
               <>
                 <span className={styles.separator}>·</span>
-                <Link to={`/board/${userMotoId}/history`} className={styles.back}>
+                <Link to={`/board/${userEquipmentId}/history`} className={styles.back}>
                   {t('nav.history')}
                 </Link>
               </>
             )}
-            {moto?.catalogSlug && (
+            {equipment?.catalogSlug && (
               <>
                 <span className={styles.separator}>·</span>
-                <Link to={`/board/${userMotoId}/reference`} className={styles.back}>
+                <Link to={`/board/${userEquipmentId}/reference`} className={styles.back}>
                   {t('nav.reference')}
                 </Link>
               </>
@@ -88,13 +88,13 @@ export default function BoardPage() {
           </div>
         </div>
       </header>
-      {moto && (
+      {equipment && (
         <KanbanBoard
-          userMotoId={userMotoId}
-          currentValue={moto.currentValue}
+          userEquipmentId={userEquipmentId}
+          currentValue={equipment.currentValue}
           valuePerDay={velocity?.valuePerDay ?? null}
-          unit={moto.unit}
-          isCustom={moto.isCustom}
+          unit={equipment.unit}
+          isCustom={equipment.isCustom}
         />
       )}
     </div>

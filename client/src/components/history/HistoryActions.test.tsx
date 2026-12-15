@@ -7,7 +7,7 @@ import HistoryActions from './HistoryActions'
 import * as historyExport from '@/lib/historyExport'
 import type { UserEquipment, Ticket } from '@/types'
 
-const moto: UserEquipment = {
+const equipment: UserEquipment = {
   id: 1,
   currentValue: 12000,
   unit: 'km',
@@ -29,14 +29,14 @@ function renderWithClient(ui: React.ReactElement) {
 
 describe('HistoryActions', () => {
   it('shows Import and Export buttons', () => {
-    renderWithClient(<HistoryActions moto={moto} doneTickets={[] as Ticket[]} existingTickets={[] as Ticket[]} />)
+    renderWithClient(<HistoryActions equipment={equipment} doneTickets={[] as Ticket[]} existingTickets={[] as Ticket[]} />)
     expect(screen.getByRole('button', { name: 'Importer' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Exporter' })).toBeInTheDocument()
   })
 
   it('triggers a CSV download when "Exporter en CSV" is chosen', async () => {
     const downloadSpy = vi.spyOn(historyExport, 'downloadFile').mockImplementation(() => {})
-    renderWithClient(<HistoryActions moto={moto} doneTickets={[] as Ticket[]} existingTickets={[] as Ticket[]} />)
+    renderWithClient(<HistoryActions equipment={equipment} doneTickets={[] as Ticket[]} existingTickets={[] as Ticket[]} />)
 
     await userEvent.click(screen.getByRole('button', { name: 'Exporter' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Exporter en CSV' }))
@@ -45,7 +45,7 @@ describe('HistoryActions', () => {
   })
 
   it('opens the import dialog when "Importer" is clicked', async () => {
-    renderWithClient(<HistoryActions moto={moto} doneTickets={[] as Ticket[]} existingTickets={[] as Ticket[]} />)
+    renderWithClient(<HistoryActions equipment={equipment} doneTickets={[] as Ticket[]} existingTickets={[] as Ticket[]} />)
     await userEvent.click(screen.getByRole('button', { name: 'Importer' }))
     expect(await screen.findByText('Sélectionne un fichier CSV ou JSON')).toBeInTheDocument()
   })

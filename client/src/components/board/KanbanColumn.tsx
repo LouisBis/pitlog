@@ -13,7 +13,7 @@ interface Props {
   currentValue: number
   valuePerDay: number | null
   unit: Unit
-  userMotoId: number
+  userEquipmentId: number
   /** When set, the matching ticket opens in edit mode immediately (e.g. after a blocked drop to part_ordered). */
   forceEditId: number | null
   onForceEditDone: () => void
@@ -35,7 +35,7 @@ export default function KanbanColumn({
   currentValue,
   valuePerDay,
   unit,
-  userMotoId,
+  userEquipmentId,
   forceEditId,
   onForceEditDone,
   justDoneId,
@@ -72,7 +72,7 @@ export default function KanbanColumn({
                 currentValue={currentValue}
                 valuePerDay={valuePerDay}
                 unit={unit}
-                userMotoId={userMotoId}
+                userEquipmentId={userEquipmentId}
                 forceEdit={forceEditId === ticket.id}
                 onForceEditDone={onForceEditDone}
               />
@@ -92,7 +92,7 @@ export default function KanbanColumn({
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.16 }}
               >
-                <CreateTicketForm userMotoId={userMotoId} unit={unit} onClose={() => setShowForm(false)} />
+                <CreateTicketForm userEquipmentId={userEquipmentId} unit={unit} onClose={() => setShowForm(false)} />
               </motion.div>
             )}
           </AnimatePresence>

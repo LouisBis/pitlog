@@ -33,21 +33,21 @@ function renderWithClient(ui: React.ReactElement) {
 describe('TicketEditForm', () => {
   it('shows a km-labeled target-value field for unit "km"', () => {
     renderWithClient(
-      <TicketEditForm ticket={makeTicket()} userMotoId={1} unit="km" forceEdit={false} onClose={() => {}} />,
+      <TicketEditForm ticket={makeTicket()} userEquipmentId={1} unit="km" forceEdit={false} onClose={() => {}} />,
     )
     expect(screen.getByPlaceholderText('Km cible (optionnel)')).toBeInTheDocument()
   })
 
   it('shows an hours-labeled target-value field for unit "hours"', () => {
     renderWithClient(
-      <TicketEditForm ticket={makeTicket()} userMotoId={1} unit="hours" forceEdit={false} onClose={() => {}} />,
+      <TicketEditForm ticket={makeTicket()} userEquipmentId={1} unit="hours" forceEdit={false} onClose={() => {}} />,
     )
     expect(screen.getByPlaceholderText('Heures cible (optionnel)')).toBeInTheDocument()
   })
 
   it('hides the target-value field for unit "none"', () => {
     renderWithClient(
-      <TicketEditForm ticket={makeTicket()} userMotoId={1} unit="none" forceEdit={false} onClose={() => {}} />,
+      <TicketEditForm ticket={makeTicket()} userEquipmentId={1} unit="none" forceEdit={false} onClose={() => {}} />,
     )
     expect(screen.queryByPlaceholderText('Km cible (optionnel)')).not.toBeInTheDocument()
     expect(screen.queryByPlaceholderText('Heures cible (optionnel)')).not.toBeInTheDocument()

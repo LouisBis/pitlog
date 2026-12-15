@@ -12,7 +12,7 @@ import styles from './TicketCard.module.css'
 
 interface Props {
   ticket: Ticket
-  userMotoId: number
+  userEquipmentId: number
   unit: Unit
   /** When true, the form was opened by a blocked drop to part_ordered — a hint is shown asking the user to add at least one part. */
   forceEdit: boolean
@@ -36,12 +36,12 @@ const EMPTY_PART: PartForm = {
 }
 
 /** Inline edit form for a ticket: operation, target km, recurrence interval, and parts management. */
-export default function TicketEditForm({ ticket, userMotoId, unit, forceEdit, onClose }: Props) {
+export default function TicketEditForm({ ticket, userEquipmentId, unit, forceEdit, onClose }: Props) {
   const { t } = useTranslation()
-  const { form, set, handleSubmit, isPending } = useTicketForm(ticket, userMotoId, onClose)
+  const { form, set, handleSubmit, isPending } = useTicketForm(ticket, userEquipmentId, onClose)
   const [partForm, setPartForm] = useState<PartForm>(EMPTY_PART)
 
-  const { mutate: deleteTicket, isPending: isDeleting } = useDeleteTicket(userMotoId)
+  const { mutate: deleteTicket, isPending: isDeleting } = useDeleteTicket(userEquipmentId)
   const { data: parts = [] } = useTicketParts(ticket.id)
   const { mutate: addPart, isPending: isAddingPart } = useAddTicketPart(ticket.id)
   const { mutate: deletePart } = useDeleteTicketPart(ticket.id)

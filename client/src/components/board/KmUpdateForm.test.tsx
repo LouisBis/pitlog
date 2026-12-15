@@ -11,17 +11,17 @@ function renderWithClient(ui: React.ReactElement) {
 
 describe('KmUpdateForm', () => {
   it('shows a km-labeled placeholder for unit "km"', () => {
-    renderWithClient(<KmUpdateForm userMotoId={1} currentValue={1000} unit="km" onClose={() => {}} />)
+    renderWithClient(<KmUpdateForm userEquipmentId={1} currentValue={1000} unit="km" onClose={() => {}} />)
     expect(screen.getByPlaceholderText('Nouveau km')).toBeInTheDocument()
   })
 
   it('shows an hours-labeled placeholder for unit "hours"', () => {
-    renderWithClient(<KmUpdateForm userMotoId={1} currentValue={1000} unit="hours" onClose={() => {}} />)
+    renderWithClient(<KmUpdateForm userEquipmentId={1} currentValue={1000} unit="hours" onClose={() => {}} />)
     expect(screen.getByPlaceholderText('Nouvelles heures')).toBeInTheDocument()
   })
 
   it('sets the input min one above the current value so the browser rejects a lower reading', () => {
-    renderWithClient(<KmUpdateForm userMotoId={1} currentValue={1000} unit="km" onClose={() => {}} />)
+    renderWithClient(<KmUpdateForm userEquipmentId={1} currentValue={1000} unit="km" onClose={() => {}} />)
     expect(screen.getByPlaceholderText('Nouveau km')).toHaveAttribute('min', '1001')
   })
 })

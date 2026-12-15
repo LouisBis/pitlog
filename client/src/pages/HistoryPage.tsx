@@ -63,20 +63,20 @@ export default function HistoryPage() {
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const userMotoId = Number(id)
-  const isValidId = Number.isInteger(userMotoId) && userMotoId > 0
+  const userEquipmentId = Number(id)
+  const isValidId = Number.isInteger(userEquipmentId) && userEquipmentId > 0
 
-  const { data: motos } = useUserEquipment()
-  const moto = motos?.find((m) => m.id === userMotoId)
-  const { data: tickets, isLoading, isError } = useTickets(userMotoId)
+  const { data: equipmentList } = useUserEquipment()
+  const equipment = equipmentList?.find((e) => e.id === userEquipmentId)
+  const { data: tickets, isLoading, isError } = useTickets(userEquipmentId)
 
   useEffect(() => {
     if (!isValidId) navigate('/', { replace: true })
   }, [isValidId, navigate])
 
   useEffect(() => {
-    if (motos && !moto) navigate('/', { replace: true })
-  }, [motos, moto, navigate])
+    if (equipmentList && !equipment) navigate('/', { replace: true })
+  }, [equipmentList, equipment, navigate])
 
   const allTickets = useMemo(() => tickets ?? [], [tickets])
   const done = useMemo(
@@ -90,25 +90,25 @@ export default function HistoryPage() {
   if (!isValidId) return null
 
   return (
-    <div className={styles.page} style={moto ? getAccentStyle(moto) : undefined}>
+    <div className={styles.page} style={equipment ? getAccentStyle(equipment) : undefined}>
       <header className={styles.header}>
         <div className={styles.identity}>
           <span className={styles.logo}>Pitlog</span>
           <div className={styles.meta}>
-            <button type="button" className={styles.back} onClick={() => navigate(`/board/${userMotoId}`)}>
+            <button type="button" className={styles.back} onClick={() => navigate(`/board/${userEquipmentId}`)}>
               {t('nav.back_to_board')}
             </button>
-            {moto && (
+            {equipment && (
               <>
                 <span className={styles.separator}>·</span>
-                <span className={styles.motoName}>
-                  {moto.brand} {moto.model}
+                <span className={styles.equipmentName}>
+                  {equipment.brand} {equipment.model}
                 </span>
               </>
             )}
           </div>
         </div>
-        {moto && <HistoryActions moto={moto} doneTickets={done} existingTickets={allTickets} />}
+        {equipment && <HistoryActions equipment={equipment} doneTickets={done} existingTickets={allTickets} />}
       </header>
 
       <main className={styles.main}>
@@ -119,10 +119,10 @@ export default function HistoryPage() {
 
         {!isLoading && !isError && done.length === 0 && <p className={styles.state}>{t('history.empty')}</p>}
 
-        {done.length > 0 && moto && (
+        {done.length > 0 && equipment && (
           <div className={styles.list}>
             {done.map((tk) => (
-              <HistoryRow key={tk.id} ticket={tk} unit={moto.unit} />
+              <HistoryRow key={tk.id} ticket={tk} unit={equipment.unit} />
             ))}
           </div>
         )}

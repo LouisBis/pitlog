@@ -7,21 +7,21 @@ import type { Ticket, UserEquipment } from '@/types'
 import styles from './HistoryActions.module.css'
 
 interface Props {
-  moto: UserEquipment
+  equipment: UserEquipment
   doneTickets: Ticket[]
   existingTickets: Ticket[]
 }
 
-/** Import/export controls for a motorcycle's history page. */
-export default function HistoryActions({ moto, doneTickets, existingTickets }: Props) {
+/** Import/export controls for an equipment's history page. */
+export default function HistoryActions({ equipment, doneTickets, existingTickets }: Props) {
   const { t } = useTranslation()
   const [importOpen, setImportOpen] = useState(false)
   const [exportMenuOpen, setExportMenuOpen] = useState(false)
 
-  const filenameBase = `pitlog-historique-${moto.brand}-${moto.model}`.toLowerCase().replace(/\s+/g, '-')
+  const filenameBase = `pitlog-historique-${equipment.brand}-${equipment.model}`.toLowerCase().replace(/\s+/g, '-')
 
   const handleExportCsv = () => {
-    downloadFile(buildCsvExport(doneTickets, moto.unit, t), `${filenameBase}.csv`, 'text/csv')
+    downloadFile(buildCsvExport(doneTickets, equipment.unit, t), `${filenameBase}.csv`, 'text/csv')
     setExportMenuOpen(false)
   }
 
@@ -50,7 +50,7 @@ export default function HistoryActions({ moto, doneTickets, existingTickets }: P
           </div>
         )}
       </div>
-      <ImportHistoryDialog open={importOpen} onOpenChange={setImportOpen} moto={moto} existingTickets={existingTickets} />
+      <ImportHistoryDialog open={importOpen} onOpenChange={setImportOpen} equipment={equipment} existingTickets={existingTickets} />
     </div>
   )
 }

@@ -8,12 +8,12 @@ import type { Unit } from '@/types'
 import styles from './CreateTicketForm.module.css'
 
 interface Props {
-  userMotoId: number
+  userEquipmentId: number
   unit: Unit
   onClose: () => void
 }
 
-export default function CreateTicketForm({ userMotoId, unit, onClose }: Props) {
+export default function CreateTicketForm({ userEquipmentId, unit, onClose }: Props) {
   const { t } = useTranslation()
   const [operation, setOperation] = useState('')
   const [targetKm, setTargetKm] = useState('')
@@ -21,8 +21,8 @@ export default function CreateTicketForm({ userMotoId, unit, onClose }: Props) {
   const [intervalKm, setIntervalKm] = useState('')
   const [intervalDays, setIntervalDays] = useState('')
 
-  const { mutate: createTicket, isPending, isError } = useCreateTicket(userMotoId)
-  const { mutate: patchInterval } = usePatchTicketInterval(userMotoId)
+  const { mutate: createTicket, isPending, isError } = useCreateTicket(userEquipmentId)
+  const { mutate: patchInterval } = usePatchTicketInterval(userEquipmentId)
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()

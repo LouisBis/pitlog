@@ -17,7 +17,7 @@ interface Props {
   valuePerDay: number | null
   unit: Unit
   /** Required in all contexts except DragOverlay, where mutations are disabled. */
-  userMotoId?: number
+  userEquipmentId?: number
   /** True when rendered inside DragOverlay — disables drag handle and mutations. */
   overlay?: boolean
   /** Forces the edit form open (e.g. after a blocked drop to part_ordered). */
@@ -31,7 +31,7 @@ export default function TicketCard({
   currentValue,
   valuePerDay,
   unit,
-  userMotoId,
+  userEquipmentId,
   overlay = false,
   forceEdit = false,
   onForceEditDone,
@@ -41,7 +41,7 @@ export default function TicketCard({
   const editing = editingLocal || forceEdit
   const [confirmingDelete, setConfirmingDelete] = useState(false)
 
-  const { mutate: deleteTicket, isPending: isDeleting } = useDeleteTicket(userMotoId ?? 0)
+  const { mutate: deleteTicket, isPending: isDeleting } = useDeleteTicket(userEquipmentId ?? 0)
   const { data: parts = [] } = useTicketParts(ticket.id)
 
   // --- Drag setup ---
@@ -135,7 +135,7 @@ export default function TicketCard({
       </div>
 
       {editing && (
-        <TicketEditForm ticket={ticket} userMotoId={userMotoId ?? 0} unit={unit} forceEdit={forceEdit} onClose={closeEdit} />
+        <TicketEditForm ticket={ticket} userEquipmentId={userEquipmentId ?? 0} unit={unit} forceEdit={forceEdit} onClose={closeEdit} />
       )}
 
       {!editing && (

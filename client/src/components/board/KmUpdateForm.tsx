@@ -7,7 +7,7 @@ import type { Unit } from '@/types'
 import styles from './KmUpdateForm.module.css'
 
 interface Props {
-  userMotoId: number
+  userEquipmentId: number
   currentValue: number
   /** Drives the unit-aware placeholder (km/heures). Never rendered for unit "none". */
   unit: Unit
@@ -15,11 +15,11 @@ interface Props {
 }
 
 /** Inline form to record a new odometer/hour-meter reading. Not rendered for unit "none" equipment. */
-export default function KmUpdateForm({ userMotoId, currentValue, unit, onClose }: Props) {
+export default function KmUpdateForm({ userEquipmentId, currentValue, unit, onClose }: Props) {
   const { t } = useTranslation()
   const [value, setValue] = useState('')
   const [error, setError] = useState(false)
-  const { mutate: updateValue, isPending, isError: isServerError } = useUpdateValue(userMotoId)
+  const { mutate: updateValue, isPending, isError: isServerError } = useUpdateValue(userEquipmentId)
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
