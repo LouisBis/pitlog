@@ -35,6 +35,7 @@ NLP chat for diagnostic assistance. Runs on the existing single-user architectur
 - **Admin reminders** — MOT, insurance, tax disc (not just mechanical)
 - **Public API** — for future integrations (OBD2 readers, dealer systems)
 - **Cost tracking** — a cross-cutting cost concept on tickets, with spending graphs over time. Raised and deliberately deferred during the import/export history brainstorm — no cost field exists anywhere in the data model today. Needs its own brainstorm: how cost attaches to a ticket/part, how it aggregates for a graph, and separately whether invoice-scanning (OCR a receipt into a draft ticket) is in scope or a distinct idea — scanning creates tickets, which is a different kind of feature than recording a cost on one that already exists.
+- **User-entered spec sheet for non-catalog equipment** — catalog motorcycles get a reference page for free (torque specs, intervals from service-manual data). Tractors, bikes, and `other` equipment have no catalog behind them (by design, see ADR-014) and so no equivalent place to jot down the facts you'd otherwise forget: wheel torque, oil grade, a derailleur's brand/model and gear ratio, etc. Would need user-entered, free-form key/value notes per equipment rather than catalog data.
 
 ---
 
