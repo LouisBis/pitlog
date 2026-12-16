@@ -24,7 +24,8 @@
     "zod": "^4.6.7"
   },
   "overrides": {
-    "minimatch": "^11.0.8"
+    "minimatch": "^11.0.8",
+    "esbuild": "^0.25.0"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",
